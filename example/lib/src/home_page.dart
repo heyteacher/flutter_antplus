@@ -56,7 +56,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Flutter Ant+ Demo')),
+    backgroundColor: Colors.transparent,
+    appBar: AppBar(
+      backgroundColor: Colors.transparent,
+      title: const Text('Flutter Ant+ Demo'),
+      leading: const Image(image: AssetImage('assets/icon.png'), width: 50),
+    ),
     body: ListView(
       children: [
         const Divider(),

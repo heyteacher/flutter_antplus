@@ -21,21 +21,29 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    theme: ThemeViewModel.instance.lightTheme,
-    darkTheme: ThemeViewModel.instance.darkTheme,
-    localizationsDelegates: const [
-      FlutterHeyteacherLoggerLocalizations.delegate,
-      FlutterAntPlusLocalizations.delegate,
-    ],
-    routerConfig: GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const HomePage(),
-          routes: [LoggingRouter.builder()],
-        ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      image: DecorationImage(
+        fit: BoxFit.fill,
+        image: AssetImage('assets/background.png'),
+      ),
+    ),
+    child: MaterialApp.router(
+      theme: ThemeViewModel.instance.lightTheme,
+      darkTheme: ThemeViewModel.instance.darkTheme,
+      localizationsDelegates: const [
+        FlutterHeyteacherLoggerLocalizations.delegate,
+        FlutterAntPlusLocalizations.delegate,
       ],
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const HomePage(),
+            routes: [LoggingRouter.builder()],
+          ),
+        ],
+      ),
     ),
   );
 }
