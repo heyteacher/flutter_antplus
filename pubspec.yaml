@@ -16,7 +16,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_heyteacher_locale: ^3.2.2+167
+  flutter_heyteacher_locale: ^3.2.3+168
   flutter_heyteacher_views: ^7.2.0+195
   flutter_localizations:
     sdk: flutter
@@ -26,7 +26,7 @@ dependencies:
   plugin_platform_interface: ^2.1.8
 
 dev_dependencies:
-  flutter_heyteacher_meta: ^7.10.2+194
+  flutter_heyteacher_meta: ^7.10.5+197
   flutter_test:
     sdk: flutter
   pigeon: ^30.0.4
