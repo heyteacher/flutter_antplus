@@ -2,6 +2,37 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.8.2+29] - 2026-11-30
+
+### 🛠️ Build [0.8.2]
+
+- New version 0.8.2+29 which closes ([#55](https://codeberg.org/heyteacher/flutter_antplus/issues/55)) ([44d4e1f](https://codeberg.org/heyteacher/flutter_antplus/commit/44d4e1f19aa5f2d382b39d546c2281e0806f95d2)) by **heyteacher**
+
+### 🚜 Refactor [0.8.2]
+
+- Update git-cliff configuration ([0c65061](https://codeberg.org/heyteacher/flutter_antplus/commit/0c65061c9bec4b930c919c97f8bd5fcbf3e9bc6a)) by **heyteacher**
+
+### 📚 Documentation [0.8.2]
+
+- Release notes for version 0.8.1+2 ([7849478](https://codeberg.org/heyteacher/flutter_antplus/commit/7849478111ba5d96db84e92f0976d44a77d07966)) by **heyteacher**
+- Release notes for version 0.8.1+3 ([ae2d05c](https://codeberg.org/heyteacher/flutter_antplus/commit/ae2d05c1ccbfd998147b0ec4ffa02806e6b13f02)) by **heyteacher**
+- Release notes for version 0.8.1+4 ([cef55aa](https://codeberg.org/heyteacher/flutter_antplus/commit/cef55aa81678f6d6c5c608cb3e4758adb844f7ad)) by **heyteacher**
+- Release notes for version 0.8.1+5 ([4e704f1](https://codeberg.org/heyteacher/flutter_antplus/commit/4e704f136d372a4575d30384a347a38e2b62bdbe)) by **heyteacher**
+- Add privacy policy to example app ([d1fd46d](https://codeberg.org/heyteacher/flutter_antplus/commit/d1fd46d3bd0ffb625028d1a41bb4221533aff7cb)) by **heyteacher**
+- Release notes for version 0.8.1+6 ([d08004b](https://codeberg.org/heyteacher/flutter_antplus/commit/d08004b9ffeda3eaca7b8364525c2fbe00ce084c)) by **heyteacher**
+- Release notes for version 0.8.1+7 ([f5de668](https://codeberg.org/heyteacher/flutter_antplus/commit/f5de668e482381bb346297259b6a899977b14728)) by **heyteacher**
+- Release notes for version 0.8.1+8 ([8df4546](https://codeberg.org/heyteacher/flutter_antplus/commit/8df454622e24a26709b74df5544db9dc3b9bcfa0)) by **heyteacher**
+
+### 🎨 Styling [0.8.2]
+
+- Add image backgroud ([85afec9](https://codeberg.org/heyteacher/flutter_antplus/commit/85afec9b0ba4d1db70380f1be7c7394428260c20)) by **heyteacher**
+
+### ⚙️ Miscellaneous Tasks [0.8.2]
+
+- Initial version of changelog ([d25b11b](https://codeberg.org/heyteacher/flutter_antplus/commit/d25b11bd2fd457b593a81300c00dbb29ad5e4b67)) by **heyteacher**
+- Finanize setup publish demo app (`example`) in Google Playstore ([acbf835](https://codeberg.org/heyteacher/flutter_antplus/commit/acbf835dd6980ca9b2df8749aad55ab14f9a3f94)) by **heyteacher**
+- Bump dependency versions ([d007f36](https://codeberg.org/heyteacher/flutter_antplus/commit/d007f36f363cd4c7303b7f7a9a14256a72e46709)) by **heyteacher**
+
 ## [flutter_antplus-0.8.1+28] - 2026-11-27
 
 ### 📚 Documentation [0.8.1]
