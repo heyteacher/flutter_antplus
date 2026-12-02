@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.8.3+30] - 2026-12-02
+
+### 🛠️ Build [0.8.3]
+
+- Update phone screenshots for google play ([c4fe8fa](https://codeberg.org/heyteacher/flutter_antplus/commit/c4fe8faf2e64e5a3cb62e48a8d1084279953bdc0)) by **heyteacher**
+- New version 0.8.3+30 which closes ([#57](https://codeberg.org/heyteacher/flutter_antplus/issues/57)) ([9ca6829](https://codeberg.org/heyteacher/flutter_antplus/commit/9ca68294c46a633eef6fd84a66471a597ebb2898)) by **heyteacher**
+
+### 🚜 Refactor [0.8.3]
+
+- Upgrade `flutter` to `3.50.1`, gradle to `9.5.0`  and migrate to standalone `material_ui` ([3303743](https://codeberg.org/heyteacher/flutter_antplus/commit/3303743204a9114f20b4c3b623869495bb1737b6)) by **heyteacher**
+
+### 📚 Documentation [0.8.3]
+
+- Release notes for version 0.8.2+7 ([34171ab](https://codeberg.org/heyteacher/flutter_antplus/commit/34171abc1a483ac7d0a6cf5c9a5b6fbf63f4ec6c)) by **heyteacher**
+- Release notes for version 0.8.2+7 ([72d1f19](https://codeberg.org/heyteacher/flutter_antplus/commit/72d1f19239fa8afc26c39805d9ea03386673759c)) by **heyteacher**
+- Release notes for version 0.8.2+9 ([4078431](https://codeberg.org/heyteacher/flutter_antplus/commit/4078431a75079a20397127fca8e7f5ce8bc80784)) by **heyteacher**
+
 ## [flutter_antplus-0.8.2+29] - 2026-11-30
 
 ### 🛠️ Build [0.8.2]
