@@ -8,7 +8,7 @@ import 'package:flutter_antplus/src/pigeons/usb_adapter_event_channel.g.dart';
 /// Provides a streams adapter state changes (attached, detached, or permission
 /// not granted)
 class AntplusAdapterViewModel {
-  AntplusAdapterViewModel._();
+  new _();
 
   static AntplusAdapterViewModel? _instance;
 

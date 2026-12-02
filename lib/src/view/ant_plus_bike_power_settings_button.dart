@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_heyteacher_views/flutter_heyteacher_views.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A button that shows [AntPlusBikePowerSettingsWidget] when pressed
 /// which shows:
@@ -36,7 +37,7 @@ class AntPlusBikePowerSettingsButton extends StatelessWidget {
   /// An icon can be provided:
   /// - [_icon] the icon to be displayed
 
-  const AntPlusBikePowerSettingsButton({
+  const new({
     super.key,
     this._crankLengthCallback,
     this._is8hertzCallback,

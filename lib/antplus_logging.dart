@@ -12,7 +12,7 @@ export 'src/pigeons/logging_event_channel.g.dart' show AntplusLogData;
 /// emitted by the native ANT+ library side and forwards them to the Dart
 /// `logging` package.
 class AntplusLogging {
-  AntplusLogging._();
+  new _();
 
   StreamSubscription<AntplusLogData>? _onLogDataStreamSubscription;
 

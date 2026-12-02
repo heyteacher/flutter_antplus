@@ -11,8 +11,7 @@ import 'package:pigeon/pigeon.dart';
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'device',
     // kotkin
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/device/pigeons/DeviceEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/device/pigeons/DeviceEventChannel.g.kt',
     kotlinOptions: KotlinOptions(
       includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.device.pigeons',
@@ -31,7 +30,7 @@ enum AntplusDeviceState {
 }
 
 class AntplusDevice {
-  AntplusDevice({required this.number, required this.name, required this.type});
+  new({required this.number, required this.name, required this.type});
 
   final int number;
   final String name;

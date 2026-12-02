@@ -19,7 +19,7 @@ import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart'
 /// Implements [AntplusDeviceViewModel] to handle scanning, connection,
 /// and provides the [onCadenceDataStream] to read cadence values.
 class AntplusCadenceViewModel implements AntplusDeviceViewModel {
-  AntplusCadenceViewModel._();
+  new _();
 
   final CadenceHostApi _hostApi = CadenceHostApi();
 

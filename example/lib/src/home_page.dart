@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_antplus_demo/src/bikepower_view.dart';
 import 'package:flutter_antplus_demo/src/cadence_view.dart' show CadenceView;
@@ -8,6 +7,7 @@ import 'package:flutter_antplus_demo/src/heartrate_view.dart';
 import 'package:flutter_heyteacher_logger/flutter_heyteacher_logger.dart';
 import 'package:flutter_heyteacher_views/flutter_heyteacher_views.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The main dashboard page of Flutter ANT+ demp app.
 ///
@@ -16,7 +16,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 /// list tile for visualizing active ANT+ log streams.
 class HomePage extends StatefulWidget {
   /// Creates a [HomePage].
-  const HomePage({super.key});
+  const new({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();

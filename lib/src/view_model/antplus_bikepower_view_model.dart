@@ -29,7 +29,7 @@ import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart'
 /// and exposes multiple streams containing power, balance, cadence,
 /// pedal smoothness, torque effectiveness, and battery information.
 class AntplusBikepowerViewModel implements AntplusDeviceViewModel {
-  AntplusBikepowerViewModel._();
+  new _();
 
   final BikepowerHostApi _hostApi = BikepowerHostApi();
 
