@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_antplus_demo/src/device_view_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays real-time cadence data from an ANT+ Cadence sensor.
 ///
@@ -10,7 +10,7 @@ import 'package:flutter_antplus_demo/src/device_view_state.dart';
 /// value in a structured table layout.
 class CadenceView extends StatefulWidget {
   /// Creates a [CadenceView].
-  const CadenceView({super.key});
+  const new({super.key});
 
   @override
   State<CadenceView> createState() => _CadenceViewState();

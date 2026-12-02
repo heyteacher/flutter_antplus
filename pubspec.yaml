@@ -1,6 +1,6 @@
 name: flutter_antplus
 description: "Flutter plugin for Ant+: search, listen, acquire data from Ant+ sensors like power meters, heart rate and cadence sensors"
-version: 0.8.2+29
+version: 0.8.3+30
 repository: https://codeberg.org/heyteacher/flutter_antplus
 license: BSD 3-Clause
 issue_tracker: https://codeberg.org/heyteacher/flutter_antplus/issues
@@ -10,27 +10,29 @@ topics: [flutter, antplus, powermeter, heartrate, cadence]
 funding: [https://liberapay.com/heyteacher]
 
 environment:
-  sdk: ">=3.12.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
 
 dependencies:
+  cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
-  flutter_heyteacher_locale: ^3.2.3+168
-  flutter_heyteacher_views: ^7.2.0+195
+  flutter_heyteacher_locale: ^3.2.4+169
+  flutter_heyteacher_views: ^8.0.0+196
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3
   logging: ^1.3.0
+  material_ui: ^1.12.0
   meta: ^1.19.0
   plugin_platform_interface: ^2.1.8
 
 dev_dependencies:
-  flutter_heyteacher_meta: ^7.10.5+197
+  flutter_heyteacher_meta: ^7.10.6+198
   flutter_test:
     sdk: flutter
   pigeon: ^30.0.4
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   generate: true

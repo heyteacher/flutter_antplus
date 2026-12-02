@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_antplus_demo/src/device_view_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays real-time heart rate telemetry from an ANT+
 /// Heart Rate Monitor (HRM).
@@ -11,7 +11,7 @@ import 'package:flutter_antplus_demo/src/device_view_state.dart';
 /// values in a structured table layout.
 class HeartrateView extends StatefulWidget {
   /// Creates a [HeartrateView].
-  const HeartrateView({super.key});
+  const new({super.key});
 
   @override
   State<HeartrateView> createState() => _HeartrateViewState();

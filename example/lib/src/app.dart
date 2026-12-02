@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_antplus/flutter_antplus.dart'
     show FlutterAntPlusLocalizations;
 import 'package:flutter_antplus_demo/src/home_page.dart';
 import 'package:flutter_heyteacher_logger/flutter_heyteacher_logger.dart';
 import 'package:flutter_heyteacher_views/flutter_heyteacher_views.dart';
 import 'package:go_router/go_router.dart' show GoRoute, GoRouter;
+import 'package:material_ui/material_ui.dart';
 
 /// The root application widget for Flutter ANT+ demo.
 ///
@@ -12,7 +12,7 @@ import 'package:go_router/go_router.dart' show GoRoute, GoRouter;
 /// and configures declarative routing using [GoRouter].
 class App extends StatefulWidget {
   /// Creates the [App].
-  const App({super.key});
+  const new({super.key});
 
   @override
   State<App> createState() => _AppState();

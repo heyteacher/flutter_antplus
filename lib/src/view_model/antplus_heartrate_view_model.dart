@@ -19,7 +19,7 @@ import 'package:flutter_antplus/src/pigeons/heartrate_event_channel.g.dart'
 /// Implements [AntplusDeviceViewModel] to handle scanning, connection,
 /// and provides the [onHeartRateDataStream] to read heart rate values.
 class AntplusHeartrateViewModel implements AntplusDeviceViewModel {
-  AntplusHeartrateViewModel._();
+  new _();
 
   final HeartrateHostApi _hostApi = HeartrateHostApi();
 

@@ -11,8 +11,7 @@ import 'package:pigeon/pigeon.dart';
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'logging',
     // kotkin
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/logging/pigeons/LoggingEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/logging/pigeons/LoggingEventChannel.g.kt',
     kotlinOptions: KotlinOptions(
       includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.logging.pigeons',
@@ -22,11 +21,7 @@ import 'package:pigeon/pigeon.dart';
 enum AntplusLogLevel { verbose, debug, info, warning, error }
 
 class AntplusLogData {
-  const AntplusLogData({
-    required this.level,
-    required this.tag,
-    required this.message,
-  });
+  const new({required this.level, required this.tag, required this.message});
   final AntplusLogLevel level;
   final String tag;
   final String message;

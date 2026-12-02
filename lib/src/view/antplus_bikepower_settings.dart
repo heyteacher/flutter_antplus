@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_heyteacher_locale/flutter_heyteacher_locale.dart'
     show FormatterHelper;
 import 'package:flutter_heyteacher_views/flutter_heyteacher_views.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Ant+ Bike Power Settings widget which shows:
 ///
@@ -34,11 +34,7 @@ class AntPlusBikePowerSettingsWidget extends StatefulWidget {
   ///
   /// - [_crankLengthCallback] callback invokend whenthe crank length is set
   /// - [_is8hertzCallback] callback invokend when the 8Hz is set
-  const AntPlusBikePowerSettingsWidget({
-    super.key,
-    this._crankLengthCallback,
-    this._is8hertzCallback,
-  });
+  const new({super.key, this._crankLengthCallback, this._is8hertzCallback});
 
   final Future<void> Function({required double crankLengthInMm})?
   _crankLengthCallback;

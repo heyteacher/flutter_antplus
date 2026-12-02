@@ -11,8 +11,7 @@ import 'package:pigeon/pigeon.dart';
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'bikepower',
     // kotkin
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/bikepower/pigeons/BikepowerEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/bikepower/pigeons/BikepowerEventChannel.g.kt',
     kotlinOptions: KotlinOptions(
       includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.bikepower.pigeons',
@@ -20,7 +19,7 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 class AntplusPedalSmoothnessData {
-  const AntplusPedalSmoothnessData({
+  const new({
     required this.separatePedalSmoothnessSupport,
     required this.leftOrCombinedPedalSmoothness,
     required this.rightPedalSmoothness,
@@ -32,7 +31,7 @@ class AntplusPedalSmoothnessData {
 }
 
 class AntplusTorqueEffectivenessData {
-  const AntplusTorqueEffectivenessData({
+  const new({
     required this.leftTorqueEffectiveness,
     required this.rightTorqueEffectiveness,
   });
@@ -42,7 +41,7 @@ class AntplusTorqueEffectivenessData {
 }
 
 class AntplusAdvancedCapabilitiesData {
-  const AntplusAdvancedCapabilitiesData({
+  const new({
     required this.is4HertzSupported,
     required this.is4HertzEnabled,
     required this.is8HertzSupported,

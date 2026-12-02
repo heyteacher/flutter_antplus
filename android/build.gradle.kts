@@ -2,7 +2,7 @@ group = "me.heyteacher.flutter_antplus"
 version = "1.0"
 
 buildscript {
-    val kotlinVersion by extra("2.3.20")
+    val kotlinVersion by extra("2.4.20")
     repositories {
         google()
         mavenCentral()
@@ -11,7 +11,7 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:9.0.1")
+        classpath("com.android.tools.build:gradle:9.5.0")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
