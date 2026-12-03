@@ -177,10 +177,8 @@ enum class AntplusDeviceType(val raw: Int) {
 enum class AntplusDeviceState(val raw: Int) {
   DEAD(0),
   CLOSED(1),
-  SEARCHING(2),
-  TRACKING(3),
-  PROCESSING_REQUEST(4),
-  UNRECOGNIZED(5);
+  TRACKING(2),
+  UNRECOGNIZED(3);
 
   companion object {
     private val pigeonValues = values()

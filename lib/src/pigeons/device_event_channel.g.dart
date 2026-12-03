@@ -8,7 +8,6 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
-
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -21,9 +20,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -72,15 +70,18 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-enum AntplusDeviceType { heartrate, bikepower, cadence }
+
+enum AntplusDeviceType {
+  heartrate,
+  bikepower,
+  cadence;
+}
 
 enum AntplusDeviceState {
   dead,
   closed,
-  searching,
   tracking,
-  processingRequest,
-  unrecognized,
+  unrecognized;
 }
 
 enum AntplusBatteryStatus {
@@ -90,11 +91,15 @@ enum AntplusBatteryStatus {
   low,
   critical,
   invalid,
-  unrecognized,
+  unrecognized;
 }
 
 class AntplusDevice {
-  AntplusDevice({required this.number, required this.name, required this.type});
+  AntplusDevice({
+    required this.number,
+    required this.name,
+    required this.type,
+  });
 
   int number;
 
@@ -103,12 +108,15 @@ class AntplusDevice {
   AntplusDeviceType type;
 
   List<Object?> _toList() {
-    return <Object?>[number, name, type];
+    return <Object?>[
+      number,
+      name,
+      type,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static AntplusDevice decode(Object result) {
     result as List<Object?>;
@@ -128,9 +136,7 @@ class AntplusDevice {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(number, other.number) &&
-        _deepEquals(name, other.name) &&
-        _deepEquals(type, other.type);
+    return _deepEquals(number, other.number) && _deepEquals(name, other.name) && _deepEquals(type, other.type);
   }
 
   @override
@@ -143,6 +149,7 @@ class AntplusDevice {
   }
 }
 
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -150,16 +157,16 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is AntplusDeviceType) {
+    }    else if (value is AntplusDeviceType) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is AntplusDeviceState) {
+    }    else if (value is AntplusDeviceState) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is AntplusBatteryStatus) {
+    }    else if (value is AntplusBatteryStatus) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is AntplusDevice) {
+    }    else if (value is AntplusDevice) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
@@ -187,9 +194,7 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
-const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(
-  _PigeonCodec(),
-);
+const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
 
 /// Returns a broadcast [Stream] of events from the `onScanResult` event channel.
 ///
@@ -197,57 +202,48 @@ const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<AntplusDevice> onScanResult({String instanceName = ''}) {
+Stream<AntplusDevice> onScanResult( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel onScanResultChannel = EventChannel(
-    'dev.flutter.pigeon.device.EventChannelMethods.onScanResult$instanceName',
-    pigeonMethodCodec,
-  );
+  final EventChannel onScanResultChannel =
+      EventChannel('dev.flutter.pigeon.device.EventChannelMethods.onScanResult$instanceName', pigeonMethodCodec);
   return onScanResultChannel.receiveBroadcastStream().map((dynamic event) {
     return event as AntplusDevice;
   });
 }
-
+    
 /// Returns a broadcast [Stream] of events from the `onDeviceStateChange` event channel.
 ///
 /// Each call to this method creates a new [EventChannel], so it should
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<AntplusDeviceState> onDeviceStateChange({String instanceName = ''}) {
+Stream<AntplusDeviceState> onDeviceStateChange( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel onDeviceStateChangeChannel = EventChannel(
-    'dev.flutter.pigeon.device.EventChannelMethods.onDeviceStateChange$instanceName',
-    pigeonMethodCodec,
-  );
-  return onDeviceStateChangeChannel.receiveBroadcastStream().map((
-    dynamic event,
-  ) {
+  final EventChannel onDeviceStateChangeChannel =
+      EventChannel('dev.flutter.pigeon.device.EventChannelMethods.onDeviceStateChange$instanceName', pigeonMethodCodec);
+  return onDeviceStateChangeChannel.receiveBroadcastStream().map((dynamic event) {
     return event as AntplusDeviceState;
   });
 }
-
+    
 /// Returns a broadcast [Stream] of events from the `onBatteryStatusData` event channel.
 ///
 /// Each call to this method creates a new [EventChannel], so it should
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<AntplusBatteryStatus> onBatteryStatusData({String instanceName = ''}) {
+Stream<AntplusBatteryStatus> onBatteryStatusData( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel onBatteryStatusDataChannel = EventChannel(
-    'dev.flutter.pigeon.device.EventChannelMethods.onBatteryStatusData$instanceName',
-    pigeonMethodCodec,
-  );
-  return onBatteryStatusDataChannel.receiveBroadcastStream().map((
-    dynamic event,
-  ) {
+  final EventChannel onBatteryStatusDataChannel =
+      EventChannel('dev.flutter.pigeon.device.EventChannelMethods.onBatteryStatusData$instanceName', pigeonMethodCodec);
+  return onBatteryStatusDataChannel.receiveBroadcastStream().map((dynamic event) {
     return event as AntplusBatteryStatus;
   });
 }
+    
