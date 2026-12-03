@@ -20,14 +20,7 @@ import 'package:pigeon/pigeon.dart';
 )
 enum AntplusDeviceType { heartrate, bikepower, cadence }
 
-enum AntplusDeviceState {
-  dead,
-  closed,
-  searching,
-  tracking,
-  processingRequest,
-  unrecognized,
-}
+enum AntplusDeviceState { dead, closed, tracking, unrecognized }
 
 class AntplusDevice {
   new({required this.number, required this.name, required this.type});
