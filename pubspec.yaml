@@ -18,7 +18,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_heyteacher_locale: ^3.2.4+169
-  flutter_heyteacher_views: ^8.0.0+196
+  flutter_heyteacher_views: ^8.0.1+197
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3

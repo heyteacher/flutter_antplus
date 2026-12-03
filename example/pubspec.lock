@@ -253,10 +253,10 @@ packages:
     dependency: transitive
     description:
       name: equatable
-      sha256: "3bce007a596ff8b3119c45d68aaef631272537c03d30e5d4534dd24bf4c5eaa2"
+      sha256: ea36e500cbf0ec18361deabca755434f73e42fe53c5130021c7e2d6b5ebe1702
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "3.0.0"
   fake_async:
     dependency: transitive
     description:
@@ -582,10 +582,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_heyteacher_logger
-      sha256: c4df1e62dc5bbded780430cfd333ff3abf37576944d9b1a43399924e6cdaf999
+      sha256: f4d52ffb96bbca78c45e52b8178daab2ffeb58cc0b516f1c2ca994a0c98e506b
       url: "https://pub.dev"
     source: hosted
-    version: "3.2.3+177"
+    version: "3.2.4+178"
   flutter_heyteacher_meta:
     dependency: "direct dev"
     description:
@@ -614,10 +614,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_heyteacher_views
-      sha256: "7270e7565e025f98181585f5b043d82e2f8fb35bd3a5606797d63196e07b1c3c"
+      sha256: "5c622340741b409e43c65b6bbf85b3062b16feb9c84a63942b434973a516cfc6"
       url: "https://pub.dev"
     source: hosted
-    version: "8.0.0+196"
+    version: "8.0.1+197"
   flutter_heyteacher_worker:
     dependency: transitive
     description:
