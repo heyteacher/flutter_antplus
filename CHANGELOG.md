@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.8.4+31] - 2026-12-03
+
+### 🐛 Bug Fixes [0.8.4]
+
+- Emit `TRACKING` on  DeviceStateChangeStream only when a recognized page is received from device ([c7a9d77](https://codeberg.org/heyteacher/flutter_antplus/commit/c7a9d7757e0a3538a99d7d4fdca5ed021271400a)) by **heyteacher**
+
+### 🛠️ Build [0.8.4]
+
+- New version 0.8.4+31 which closes ([#59](https://codeberg.org/heyteacher/flutter_antplus/issues/59)) ([be33285](https://codeberg.org/heyteacher/flutter_antplus/commit/be33285ba3bb7dbc5fe2632b04f0cef478a3fdd1)) by **heyteacher**
+
+### 🚜 Refactor [0.8.4]
+
+- Remove unused device state `searching` and `tracking` ([01ac6f2](https://codeberg.org/heyteacher/flutter_antplus/commit/01ac6f2cd0c3f85d10b8bc703ced816268f31cfa)) by **heyteacher**
+
+### 📚 Documentation [0.8.4]
+
+- Release notes for version 0.8.3+11 ([ffbae9c](https://codeberg.org/heyteacher/flutter_antplus/commit/ffbae9cf12c6771b2ab5abc555c57cf793264104)) by **heyteacher**
+
+### ⚙️ Miscellaneous Tasks [0.8.4]
+
+- Bump flutter_heyteacher_views dependency to 8.0.1+197 ([35a884f](https://codeberg.org/heyteacher/flutter_antplus/commit/35a884f4b4c758c967814979dc2b42c8db293d85)) by **heyteacher**
+
 ## [flutter_antplus-0.8.3+30] - 2026-12-02
 
 ### 🛠️ Build [0.8.3]
