@@ -205,9 +205,6 @@ abstract class AbstractHostApi(
                         this.handleConnectedMessage(antMessage)
                     })
                     .subscribe()
-            Handler(Looper.getMainLooper()).post {
-                onDeviceStateChangeStreamHandler.add(AntplusDeviceState.PROCESSING_REQUEST)
-            }
         } catch (t: Throwable) {
             log(tag = _TAG, level = AntplusLogLevel.ERROR, message = "(connect):", throwable = t)
         }
@@ -271,15 +268,21 @@ abstract class AbstractHostApi(
      * @param antMessage the message to be handled
      */
     protected fun handleConnectedMessage(antMessage: AntMessage) {
+        log(
+            tag = _TAG,
+            level = AntplusLogLevel.DEBUG,
+            message = "<handleConnectedMessage>: antMessage: ${antMessage.javaClass.simpleName}"
+        )
         try {
-            Handler(Looper.getMainLooper()).post {
-                onDeviceStateChangeStreamHandler.add(AntplusDeviceState.TRACKING)
-            }
             when (antMessage) {
                 is BroadcastDataMessage -> {
                     val payLoad = antMessage.payLoad
                     removeToggleBit(payLoad)
                     val dataPage = dataRegistry().constructDataPage(payLoad) ?: return
+                    // page recognized, emit a TRACKING event into onDeviceStateChangeStream
+                    Handler(Looper.getMainLooper()).post {
+                        onDeviceStateChangeStreamHandler.add(AntplusDeviceState.TRACKING)
+                    }
                     handleConnectedDataPage(dataPage)
                 }
             }
