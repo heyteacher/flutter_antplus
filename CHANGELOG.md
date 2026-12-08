@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.8.5+32] - 2026-12-08
+
+### 🛠️ Build [0.8.5]
+
+- New version 0.8.5+32 which closes ([#61](https://codeberg.org/heyteacher/flutter_antplus/issues/61)) ([68b81cb](https://codeberg.org/heyteacher/flutter_antplus/commit/68b81cb746a8bb9374e66e06da528ff49c4ceb30)) by **heyteacher**
+
+### 📚 Documentation [0.8.5]
+
+- Release notes for version 0.8.4+13 ([e107551](https://codeberg.org/heyteacher/flutter_antplus/commit/e107551d0bce74d5eefb839b8d08145bb03ab6cb)) by **heyteacher**
+- Release notes for version 0.8.4+17 ([1727f97](https://codeberg.org/heyteacher/flutter_antplus/commit/1727f97bea4aea236c8a72a70fdae436c838d135)) by **heyteacher**
+
+### ⚙️ Miscellaneous Tasks [0.8.5]
+
+- Upgrade dependencies ([197c0c0](https://codeberg.org/heyteacher/flutter_antplus/commit/197c0c0cb027fea71c95c381b3a2066613b7efd1)) by **heyteacher**
+
 ## [flutter_antplus-0.8.4+31] - 2026-12-03
 
 ### 🐛 Bug Fixes [0.8.4]
