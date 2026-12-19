@@ -5,12 +5,6 @@
 
 ![flutter_antplus](./example/fastlane/metadata/android/en-US/images/featureGraphic.png)
 
-> [!IMPORTANT]
-> __BREAKING CHANGE__ starting from version `0.7.0` the ANT+ plugin is not required anymore, so:
->
-> - uninstall `ANT Radio Service` and `ANT+ USB Service` apps from your device.
-> - change the `androidManifest.xml` in your app as describe in [Requirements](#requirements)
-
 A powerful, high-performance __Flutter__ plugin for connecting to __ANT+ devices__ on Android.
 
 It allows seamless scanning, connection, and data acquisition from multiple fitness sensors like:
@@ -19,8 +13,6 @@ It allows seamless scanning, connection, and data acquisition from multiple fitn
 - __bike power meters__
 - __speed/cadence sensors__
 
----
-
 ## Table of Contents
 <!-- TOC -->
 
@@ -28,6 +20,7 @@ It allows seamless scanning, connection, and data acquisition from multiple fitn
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
   - [Requirements](#requirements)
+  - [Flutter ANT+ demo](#flutter-ant-demo)
   - [Android Setup](#android-setup)
   - [Quick Start](#quick-start)
     - [Initialize Logging (Optional)](#initialize-logging-optional)
@@ -85,15 +78,21 @@ It allows seamless scanning, connection, and data acquisition from multiple fitn
 - __Plugin Logging__
   - Integrated debug logging through the `AntplusLogging` singleton
 
----
-
 ## Requirements
 
 - Ant+ USB Stick Receiver Adapter like [this](https://www.amazon.co.uk/s?k=Ant%2B+USB+Stick+Adapter&crid=JJ10ZB811E2K&sprefix=ant%2B+usb+stick+adapter%2Caps%2C150&ref=nb_sb_noss)
 
 - USB C to USB adapter like [this](https://www.amazon.co.uk/s?k=usbc+to+usb+adapter&crid=158X5B00VLVEC&sprefix=usbc+to+usb+adapte%2Caps%2C158&ref=nb_sb_noss_2)
   
----
+## Flutter ANT+ demo
+
+The android app `Flutter ANT+ demo` demonstrates how to use the `flutter_antplus` package in a Flutter application.
+
+The source code of the demo app is located at [example](example) folder. You can find the demo app on the [Google Play Store](https://play.google.com/store/apps/details?id=me.heyteacher.flutter_antplus_demo).
+
+<center><a href="https://play.google.com/store/apps/details?id=me.heyteacher.flutter_antplus_demo">
+  <img alt="Get it on Google Play" src="https://appure.io/badges/playstore/en.svg" height="60" />
+</a></center>
 
 ## Android Setup
 
@@ -185,8 +184,6 @@ final stateSubscription = hrViewModel.onDeviceStateChangeStream.listen((state) {
   // States: dead, closed, searching, tracking, processingRequest, unrecognized
 });
 ```
-
----
 
 ### Reading Sensor Data
 
@@ -348,8 +345,6 @@ usbAdapterModel.usbAdapterStateChangeStream.listen((antplusUsbAdapterState) {
 });
 ```
 
----
-
 ## For developers
 
 ### Pigeon Code Generation
@@ -385,14 +380,10 @@ dart run pigeon --input pigeons/device_event_channel.dart
 dart run pigeon --input pigeons/usb_adapter_event_channel.dart
 ```
 
----
-
 ## Credits
 
 This package in Android plug-in uses [@heyteacher/j-antplus](https://github.com/heyteacher/j-antplus)
 a Java Library for speaking with ANT / ANT+ devices through a USB Ant+ Stick.
-
----
 
 ## License
 
