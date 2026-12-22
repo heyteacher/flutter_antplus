@@ -11,8 +11,7 @@ import 'package:pigeon/pigeon.dart';
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'usb_adapter',
     // kotkin
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/usb_adapter/pigeons/UsbAdapterEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/usb_adapter/pigeons/UsbAdapterEventChannel.g.kt',
     kotlinOptions: KotlinOptions(
       includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.usb_adapter.pigeons',

@@ -7,8 +7,7 @@ import 'package:pigeon/pigeon.dart';
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'cadence',
     // kotkin
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/cadence/pigeons/CadenceEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/cadence/pigeons/CadenceEventChannel.g.kt',
     kotlinOptions: KotlinOptions(
       includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.cadence.pigeons',

@@ -162,9 +162,8 @@ abstract class DeviceViewState<T extends StatefulWidget> extends State<T>
           Text(
             '${value ?? '-'} $unit'.trim(),
             textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
         ],
       );
