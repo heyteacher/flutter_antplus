@@ -7,20 +7,19 @@ import 'package:pigeon/pigeon.dart';
 @ConfigurePigeon(
   PigeonOptions(
     // dart
-    dartOut: 'lib/src/pigeons/usb_adapter_event_channel.g.dart',
+    dartOut: 'lib/src/pigeons/usb_adapter.g.dart',
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'usb_adapter',
     // kotkin
-    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/usb_adapter/pigeons/UsbAdapterEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/usb_adapter/pigeons/UsbAdapter.g.kt',
     kotlinOptions: KotlinOptions(
-      includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.usb_adapter.pigeons',
     ),
   ),
 )
 enum AntplusUsbAdapterState { attached, detached, permissionNotGranted }
 
-@EventChannelApi()
-abstract class EventChannelMethods {
-  AntplusUsbAdapterState onUsbAdapterStateChange();
+@HostApi()
+abstract class UsbAdapterHostApi {
+  Stream<AntplusUsbAdapterState> onUsbAdapterStateChange();
 }

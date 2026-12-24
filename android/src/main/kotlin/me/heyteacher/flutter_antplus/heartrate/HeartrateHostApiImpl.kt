@@ -1,27 +1,27 @@
 package me.heyteacher.flutter_antplus.heartrate
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import be.glever.ant.channel.AntChannel
 import be.glever.antplus.common.datapage.AbstractAntPlusDataPage
 import be.glever.antplus.common.datapage.registry.AbstractDataPageRegistry
 import be.glever.antplus.hrm.HRMChannel
 import be.glever.antplus.hrm.datapage.HrmDataPageRegistry
-import be.glever.antplus.hrm.datapage.background.HrmDataPage2ManufacturerInformation
-import be.glever.antplus.hrm.datapage.background.HrmDataPage7BatteryStatus
-import be.glever.antplus.hrm.datapage.main.HrmDataPage0Default
+import be.glever.antplus.hrm.datapage.background.HrmDataPage02ManufacturerInformation
+import be.glever.antplus.hrm.datapage.background.HrmDataPage07BatteryStatus
+import be.glever.antplus.hrm.datapage.main.HrmDataPage00Default
 import io.flutter.plugin.common.BinaryMessenger
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
-import me.heyteacher.flutter_antplus.usb_adapter.OnUsbAdapterStateChangeStreamHandlerImpl
 import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDevice
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDeviceType
 import me.heyteacher.flutter_antplus.heartrate.pigeons.HeartrateHostApi
-import me.heyteacher.flutter_antplus.heartrate.pigeons.OnHeartRateDataStreamHandler
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
+import me.heyteacher.flutter_antplus.usb_adapter.UsbAdapterHostApiImpl
 
 /**
  * Android implementation of the [me.heyteacher.flutter_antplus.heartrate.pigeons.HeartrateHostApi] Pigeon interface.
@@ -39,18 +39,18 @@ import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
 class HeartrateHostApiImpl(
     binaryMessenger: BinaryMessenger,
     context: Context,
-    onLogDataStreamHandler: OnLogDataStreamHandlerImpl,
-    onUsbAdapterStateChangeHandler: OnUsbAdapterStateChangeStreamHandlerImpl
+    loggingHostApi: LoggingHostApiImpl,
+    usbAdapterHostApi: UsbAdapterHostApiImpl
 ) : AbstractHostApi(
     binaryMessenger,
     context,
-    onLogDataStreamHandler,
-    onUsbAdapterStateChangeHandler
+    loggingHostApi,
+    usbAdapterHostApi
 ), HeartrateHostApi {
 
     private val _hrmDataPageRegistry: HrmDataPageRegistry = HrmDataPageRegistry()
-    private var _onHeartRateDataStreamHandlerImpl: OnHeartRateDataStreamHandlerImpl =
-        OnHeartRateDataStreamHandlerImpl()
+
+    private val _heartrateFlow = MutableSharedFlow<Long>(replay = 0)
 
     companion object {
         private val _TAG: String = HeartrateHostApiImpl::class.java.simpleName
@@ -58,9 +58,11 @@ class HeartrateHostApiImpl(
 
     init {
         HeartrateHostApi.setUp(binaryMessenger, this)
-        OnHeartRateDataStreamHandler.register(binaryMessenger, _onHeartRateDataStreamHandlerImpl)
     }
 
+    override fun onHeartRateData(): Flow<Long> {
+        return _heartrateFlow
+    }
     override fun deviceType(): AntplusDeviceType { return AntplusDeviceType.HEARTRATE }
 
     override fun dataRegistry(): AbstractDataPageRegistry { return _hrmDataPageRegistry }
@@ -73,9 +75,9 @@ class HeartrateHostApiImpl(
     }
 
     override fun handleScanDataPage(dataPage: AbstractAntPlusDataPage) {
-        if (dataPage is HrmDataPage2ManufacturerInformation) {
-            Handler(Looper.getMainLooper()).post {
-                onScanResultStreamHandler.add(
+        if (dataPage is HrmDataPage02ManufacturerInformation) {
+            scope.launch {
+                scanResultFlow.emit(
                     AntplusDevice(
                         dataPage.deviceNumber,
                         dataPage.deviceNumberAsString,
@@ -88,14 +90,14 @@ class HeartrateHostApiImpl(
 
     override fun handleConnectedDataPage(dataPage: AbstractAntPlusDataPage) {
         when (dataPage) {
-            is HrmDataPage0Default -> {
-                Handler(Looper.getMainLooper()).post {
-                    _onHeartRateDataStreamHandlerImpl.add(dataPage.computedHeartRateInBpm.toLong())
+            is HrmDataPage00Default -> {
+                scope.launch {
+                    _heartrateFlow.emit((dataPage.computedHeartRateInBpm.toLong()))
                 }
             }
-            is HrmDataPage7BatteryStatus -> {
-                Handler(Looper.getMainLooper()).post {
-                    onBatteryStatusDataStreamHandler.add(
+            is HrmDataPage07BatteryStatus -> {
+                scope.launch {
+                    batteryStatusFlow.emit(
                         AntplusBatteryStatus.ofRaw(dataPage.batteryVoltageDescription.value)
                             ?: AntplusBatteryStatus.INVALID
                     )
@@ -103,11 +105,5 @@ class HeartrateHostApiImpl(
                 }
             }
         }
-    }
-
-    override fun close() {
-        super.close()
-        // closes heartrate listener
-        _onHeartRateDataStreamHandlerImpl.onEventsDone()
     }
 }

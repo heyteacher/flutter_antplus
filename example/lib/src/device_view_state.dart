@@ -88,7 +88,7 @@ abstract class DeviceViewState<T extends StatefulWidget> extends State<T>
         _loading = true;
         _scanning = false;
       });
-      await deviceViewModel.connect(deviceNumber);
+      await deviceConnect(deviceNumber);
       setState(() {
         _connectedDevice = _scanDevices[deviceNumber];
         _scanDevices.remove(deviceNumber);
@@ -103,6 +103,12 @@ abstract class DeviceViewState<T extends StatefulWidget> extends State<T>
         _loading = false;
       });
     }
+  }
+
+  /// Connect to device with [deviceNumber].
+  @protected
+  Future<void> deviceConnect(int deviceNumber) async {
+    await deviceViewModel.connect(deviceNumber);
   }
 
   /// Disconnect to device
@@ -144,29 +150,35 @@ abstract class DeviceViewState<T extends StatefulWidget> extends State<T>
   Table table({required List<TableRow> tableRows}) => Table(
     border: TableBorder.all(color: Colors.white24),
     defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-
-    columnWidths: const {0: FlexColumnWidth(2), 1: FlexColumnWidth()},
+    columnWidths: const {0: FlexColumnWidth(2), 1: FlexColumnWidth(3)},
     children: tableRows,
   );
 
   /// Creates a table row with [label] and [value] follower by [unit].
   @protected
-  TableRow tableRow(String label, dynamic value, {String unit = ''}) =>
-      TableRow(
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          Text(
-            '${value ?? '-'} $unit'.trim(),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-        ],
-      );
+  TableRow tableRow(
+    String label,
+    dynamic value, {
+    String unit = '',
+    bool? enabled,
+  }) => TableRow(
+    children: [
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          color: enabled == false ? Theme.of(context).disabledColor : null,
+        ),
+      ),
+      Text(
+        '${value ?? '-'} $unit'.trim(),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          color: enabled == false ? Theme.of(context).disabledColor : null,
+        ),
+      ),
+    ],
+  );
 
   /// Creates a message bottom sheet with [statusMessage].
   @protected

@@ -25,7 +25,6 @@ import 'package:material_ui/material_ui.dart';
 /// Two callbacks can be provided:
 ///
 /// - [_crankLengthCallback]: callback invokend whenthe crank length is set
-/// - [_is8hertzCallback]: callback invokend when the 8Hz is set
 ///
 class AntPlusBikePowerSettingsWidget extends StatefulWidget {
   /// Creates [AntPlusBikePowerSettingsWidget]
@@ -33,13 +32,10 @@ class AntPlusBikePowerSettingsWidget extends StatefulWidget {
   /// Two callbacks can be provided:
   ///
   /// - [_crankLengthCallback] callback invokend whenthe crank length is set
-  /// - [_is8hertzCallback] callback invokend when the 8Hz is set
-  const new({super.key, this._crankLengthCallback, this._is8hertzCallback});
+  const new({super.key, this._crankLengthCallback});
 
   final Future<void> Function({required double crankLengthInMm})?
   _crankLengthCallback;
-
-  final Future<void> Function({required bool enable})? _is8hertzCallback;
 
   @override
   State<AntPlusBikePowerSettingsWidget> createState() =>
@@ -70,11 +66,6 @@ class _AntPlusBikePowerSettingsWidgetState
         .onAdvancedCapabilitiesDataStream
         .distinct()
         .listen((advancedCapabilitiesData) {
-          unawaited(
-            widget._is8hertzCallback?.call(
-              enable: advancedCapabilitiesData.is8HertzEnabled,
-            ),
-          );
           setState(() {
             _advancedCapabilitiesData = advancedCapabilitiesData;
           });
@@ -139,7 +130,8 @@ class _AntPlusBikePowerSettingsWidgetState
                 supported: _advancedCapabilitiesData!.is8HertzSupported,
               )
             : null,
-        setter: AntplusBikepowerViewModel.instance.set8Hertz,
+        setter: ({required enable}) => AntplusBikepowerViewModel.instance
+            .setAdvancedCapabilities(enable8Hertz: enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.pco,
@@ -149,7 +141,8 @@ class _AntPlusBikePowerSettingsWidgetState
                 supported: _advancedCapabilitiesData!.pcoSupported,
               )
             : null,
-        setter: AntplusBikepowerViewModel.instance.setPco,
+        setter: ({required enable}) => AntplusBikepowerViewModel.instance
+            .setAdvancedCapabilities(enablePCO: enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.powerPhase,
@@ -159,7 +152,8 @@ class _AntPlusBikePowerSettingsWidgetState
                 supported: _advancedCapabilitiesData!.powerPhaseSupported,
               )
             : null,
-        setter: AntplusBikepowerViewModel.instance.setPowerPhase,
+        setter: ({required enable}) => AntplusBikepowerViewModel.instance
+            .setAdvancedCapabilities(enablePowerPhase: enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.riderPosition,
@@ -169,7 +163,8 @@ class _AntPlusBikePowerSettingsWidgetState
                 supported: _advancedCapabilitiesData!.riderPositionSupported,
               )
             : null,
-        setter: AntplusBikepowerViewModel.instance.setRiderPosition,
+        setter: ({required enable}) => AntplusBikepowerViewModel.instance
+            .setAdvancedCapabilities(enableRiderPosition: enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.torqueBarycenter,
@@ -179,7 +174,8 @@ class _AntPlusBikePowerSettingsWidgetState
                 supported: _advancedCapabilitiesData!.torqueBarycenterSupported,
               )
             : null,
-        setter: AntplusBikepowerViewModel.instance.setTorqueBarycenter,
+        setter: ({required enable}) => AntplusBikepowerViewModel.instance
+            .setAdvancedCapabilities(enableTorqueBarycenter: enable),
       ),
     ],
   );
@@ -227,11 +223,10 @@ class _AntPlusBikePowerSettingsWidgetState
     child: Padding(
       padding: const EdgeInsets.only(top: 4),
       child: ListTile(
-        trailing: value == null
-            ? _buildProgressIndicator()
-            : GenericsDropDownMenu<double?>(
+        trailing: value == null ? _buildProgressIndicator() : null,
+        title: value != null
+            ? GenericsDropDownMenu<double?>(
                 isDense: true,
-
                 label: label,
                 // Generate values from 165mm to 175mm with 0.5mm increments.
                 values: List.generate(20, (index) => 165 + (index * 0.5))
@@ -257,7 +252,8 @@ class _AntPlusBikePowerSettingsWidgetState
                   }
                 },
                 initialSelection: value,
-              ),
+              )
+            : null,
       ),
     ),
   );

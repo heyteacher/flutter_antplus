@@ -19,4 +19,5 @@ abstract class HeartrateHostApi {
   void stopScan();
   void connect(int deviceNumber);
   void disconnect();
+  Stream<int> onHeartRateData();
 }

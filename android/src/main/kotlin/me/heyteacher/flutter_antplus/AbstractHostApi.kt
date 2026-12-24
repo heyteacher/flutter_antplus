@@ -1,8 +1,6 @@
 package me.heyteacher.flutter_antplus
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import be.glever.ant.channel.AntChannel
 import be.glever.ant.message.AntMessage
@@ -13,19 +11,18 @@ import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
-import me.heyteacher.flutter_antplus.device.OnBatteryStatusDataStreamHandlerImpl
-import me.heyteacher.flutter_antplus.device.OnDeviceStateChangeStreamHandlerImpl
-import me.heyteacher.flutter_antplus.device.OnScanResultStreamHandlerImpl
+import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
+import me.heyteacher.flutter_antplus.device.pigeons.AntplusDevice
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDeviceState
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDeviceType
-import me.heyteacher.flutter_antplus.device.pigeons.OnBatteryStatusDataStreamHandler
-import me.heyteacher.flutter_antplus.device.pigeons.OnDeviceStateChangeStreamHandler
-import me.heyteacher.flutter_antplus.device.pigeons.OnScanResultStreamHandler
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
+import me.heyteacher.flutter_antplus.device.pigeons.DeviceHostApi
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
 import me.heyteacher.flutter_antplus.logging.pigeons.AntplusLogData
 import me.heyteacher.flutter_antplus.logging.pigeons.AntplusLogLevel
-import me.heyteacher.flutter_antplus.usb_adapter.OnUsbAdapterStateChangeStreamHandlerImpl
+import me.heyteacher.flutter_antplus.usb_adapter.UsbAdapterHostApiImpl
 import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 import me.heyteacher.flutter_antplus.usb_adapter.pigeons.AntplusUsbAdapterState
 import reactor.core.Disposable
@@ -41,14 +38,17 @@ import java.util.function.Consumer
  * and logging.
  *
  * @param binaryMessenger the Flutter binary messenger for Pigeon channel registration
- * @param onLogDataStreamHandler the log data listener
+ * @param context the application context
+ * @param loggingHostApi the log data listener
+ * @param usbAdapterHostApi the usb adapter data listener
+ *
  */
 abstract class AbstractHostApi(
     binaryMessenger: BinaryMessenger,
     val context: Context,
-    val onLogDataStreamHandler: OnLogDataStreamHandlerImpl,
-    val onUsbAdapterStateChangeHandler: OnUsbAdapterStateChangeStreamHandlerImpl
-) {
+    val loggingHostApi: LoggingHostApiImpl,
+    val usbAdapterHostApi: UsbAdapterHostApiImpl
+) : DeviceHostApi {
     companion object {
         private val _TAG: String = AbstractHostApi::class.java.simpleName
 
@@ -58,26 +58,22 @@ abstract class AbstractHostApi(
          * @param level the log level
          * @param message the log message
          * @param throwable the throwable
-         * @param onLogDataStreamHandler the on log data stream handler
+         * @param loggingHostApi the log host api
          */
         fun log(
             tag: String,
             level: AntplusLogLevel,
             message: String,
             throwable: Throwable? = null,
-            onLogDataStreamHandler: OnLogDataStreamHandlerImpl?
+            loggingHostApi: LoggingHostApiImpl?
         ) {
             if (throwable != null) {
                 val sw = StringWriter()
                 throwable.printStackTrace(PrintWriter(sw))
-                Handler(Looper.getMainLooper()).post {
-                    onLogDataStreamHandler?.add(AntplusLogData(level, tag, "$message $sw"))
-                }
+                    loggingHostApi?.emit(AntplusLogData(level, tag, "$message $sw"))
                 Log.e(tag, message, throwable)
             } else {
-                Handler(Looper.getMainLooper()).post {
-                    onLogDataStreamHandler?.add(AntplusLogData(level, tag, message))
-                }
+                    loggingHostApi?.emit(AntplusLogData(level, tag, message))
             }
         }
     }
@@ -86,36 +82,23 @@ abstract class AbstractHostApi(
     private var _scanAntChannel: AntChannel? = null
     private var _scanSubscription: Disposable? = null
     private var _connectSubscription: Disposable? = null
-    protected val onScanResultStreamHandler: OnScanResultStreamHandlerImpl =
-        OnScanResultStreamHandlerImpl()
-    protected val onDeviceStateChangeStreamHandler: OnDeviceStateChangeStreamHandlerImpl =
-        OnDeviceStateChangeStreamHandlerImpl()
 
-    protected val onBatteryStatusDataStreamHandler: OnBatteryStatusDataStreamHandlerImpl =
-        OnBatteryStatusDataStreamHandlerImpl()
+    protected val scanResultFlow = MutableSharedFlow<AntplusDevice>(replay = 0)
+    private val _deviceStateFlow = MutableSharedFlow<AntplusDeviceState>(replay = 0)
+    protected val batteryStatusFlow = MutableSharedFlow<AntplusBatteryStatus>(replay = 0)
 
-    private val _scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    protected val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     /**
-     * Registers all Pigeon Host APIs and event stream handlers on initialization.
+     * Registers the Device Host APIs and event stream handlers on initialization.
      *
      * Listen adapter detection in order to restart last connection or scan
      */
     init {
-        OnScanResultStreamHandler.register(
-            binaryMessenger, onScanResultStreamHandler, deviceType().name
-        )
-        OnDeviceStateChangeStreamHandler.register(
-            binaryMessenger, onDeviceStateChangeStreamHandler, deviceType().name
-        )
-        OnBatteryStatusDataStreamHandler.register(
-            binaryMessenger,
-            onBatteryStatusDataStreamHandler,
-            deviceType().name
-        )
+        DeviceHostApi.setUp(binaryMessenger, this,deviceType().name)
         // listen adapter detection
-        _scope.launch {
-            onUsbAdapterStateChangeHandler.flow.collect { antplusRequestAccessResult ->
+        scope.launch {
+            usbAdapterHostApi.onUsbAdapterStateChange().collect { antplusRequestAccessResult ->
                 if (antplusRequestAccessResult == AntplusUsbAdapterState.ATTACHED) {
                     if (_connectedAntChannel != null) {
                         // restart last connection
@@ -176,7 +159,7 @@ abstract class AbstractHostApi(
     open fun connect(deviceNumber: Long) {
         log(
             tag = _TAG,
-            level = AntplusLogLevel.DEBUG,
+            level = AntplusLogLevel.INFO,
             message = "<connect>: deviceNumber $deviceNumber"
         )
         // stop scan
@@ -212,11 +195,11 @@ abstract class AbstractHostApi(
 
     /** Disconnects from the currently connected device. */
     open fun disconnect() {
-        log(tag = _TAG, level = AntplusLogLevel.DEBUG, message = "<disconnect>:")
+        log(tag = _TAG, level = AntplusLogLevel.INFO, message = "<disconnect>:")
         try {
             closeConnectChannel()
-            Handler(Looper.getMainLooper()).post {
-                onDeviceStateChangeStreamHandler.add(AntplusDeviceState.CLOSED)
+            scope.launch {
+                _deviceStateFlow.emit(AntplusDeviceState.CLOSED)
             }
         } catch (t: Throwable) {
             log(tag = _TAG, level = AntplusLogLevel.ERROR, message = "(disconnect):", throwable = t)
@@ -226,8 +209,6 @@ abstract class AbstractHostApi(
     /** Closes all active event stream listeners. Called when the plugin is detached from the engine. */
     open fun close() {
         // close device listeners
-        onScanResultStreamHandler.onEventsDone()
-        onDeviceStateChangeStreamHandler.onEventsDone()
         closeConnectChannel()
         closeScanChannel()
         _scanSubscription?.dispose()
@@ -277,11 +258,10 @@ abstract class AbstractHostApi(
             when (antMessage) {
                 is BroadcastDataMessage -> {
                     val payLoad = antMessage.payLoad
-                    removeToggleBit(payLoad)
                     val dataPage = dataRegistry().constructDataPage(payLoad) ?: return
                     // page recognized, emit a TRACKING event into onDeviceStateChangeStream
-                    Handler(Looper.getMainLooper()).post {
-                        onDeviceStateChangeStreamHandler.add(AntplusDeviceState.TRACKING)
+                   scope.launch {
+                        _deviceStateFlow.emit(AntplusDeviceState.TRACKING)
                     }
                     handleConnectedDataPage(dataPage)
                 }
@@ -333,7 +313,7 @@ abstract class AbstractHostApi(
         message: String,
         throwable: Throwable? = null
     ) {
-        log(tag, level, message, throwable, onLogDataStreamHandler)
+        log(tag, level, message, throwable, loggingHostApi)
     }
 
     /**
@@ -344,7 +324,6 @@ abstract class AbstractHostApi(
         try {
             if (antMessage is BroadcastDataMessage) {
                 val payLoad = antMessage.payLoad
-                removeToggleBit(payLoad)
                 val dataPage = dataRegistry().constructDataPage(payLoad) ?: return
                 handleScanDataPage(dataPage)
             }
@@ -360,8 +339,18 @@ abstract class AbstractHostApi(
 
     private fun closeScanChannel() {
         try {
+            log(
+                tag = _TAG,
+                level = AntplusLogLevel.DEBUG,
+                message = "<closeScanChannel>:",
+            )
             _scanSubscription?.dispose()
             if (_scanAntChannel != null) {
+                log(
+                    tag = _TAG,
+                    level = AntplusLogLevel.INFO,
+                    message = "(closeScanChannel): close channel ${_scanAntChannel!!.channelNumber}",
+                )
                 UsbAntplusAdapterManager.getInstance().closeChannel(_scanAntChannel!!.channelNumber)
                 _scanAntChannel = null
             }
@@ -379,13 +368,22 @@ abstract class AbstractHostApi(
 
     private fun closeConnectChannel() {
         try {
+            log(
+                tag = _TAG,
+                level = AntplusLogLevel.DEBUG,
+                message = "<closeConnectChannel>:",
+            )
             _connectSubscription?.dispose()
             if (_connectedAntChannel != null) {
+                log(
+                    tag = _TAG,
+                    level = AntplusLogLevel.INFO,
+                    message = "(closeConnectChannel): close channel ${_connectedAntChannel!!.channelNumber}",
+                )
                 UsbAntplusAdapterManager.getInstance()
                     .closeChannel(_connectedAntChannel!!.channelNumber)
                 _connectedAntChannel = null
             }
-            _connectedAntChannel = null
         } catch (t: Throwable) {
             log(
                 tag = _TAG,
@@ -398,7 +396,15 @@ abstract class AbstractHostApi(
         }
     }
 
-    private fun removeToggleBit(payLoad: ByteArray) {
-        payLoad[0] = (127 and payLoad[0].toInt()).toByte()
+    override fun onScanResult(): Flow<AntplusDevice> {
+        return scanResultFlow
+    }
+
+    override fun onDeviceStateChange(): Flow<AntplusDeviceState> {
+        return _deviceStateFlow
+    }
+
+    override fun onBatteryStatusData(): Flow<AntplusBatteryStatus> {
+        return batteryStatusFlow
     }
 }

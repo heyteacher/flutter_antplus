@@ -1,17 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_antplus/flutter_antplus.dart';
-import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart'
-    show
-        AntplusDevice,
-        AntplusDeviceState,
-        AntplusDeviceType,
-        onBatteryStatusData,
-        onDeviceStateChange,
-        onScanResult;
+import 'package:flutter_antplus/src/pigeons/device.g.dart';
 import 'package:flutter_antplus/src/pigeons/heartrate.g.dart';
-import 'package:flutter_antplus/src/pigeons/heartrate_event_channel.g.dart'
-    show onHeartRateData;
 
 /// A view model managing the connection and data stream for an
 /// ANT+ Heart Rate Monitor (HRM).
@@ -21,8 +12,6 @@ import 'package:flutter_antplus/src/pigeons/heartrate_event_channel.g.dart'
 class AntplusHeartrateViewModel implements AntplusDeviceViewModel {
   new _();
 
-  final HeartrateHostApi _hostApi = HeartrateHostApi();
-
   static AntplusHeartrateViewModel? _instance;
 
   /// The singleton instance of [AntplusHeartrateViewModel].
@@ -30,28 +19,27 @@ class AntplusHeartrateViewModel implements AntplusDeviceViewModel {
   static AntplusHeartrateViewModel get instance =>
       _instance ??= AntplusHeartrateViewModel._();
 
+  final HeartrateHostApi _hostApi = HeartrateHostApi();
+  final DeviceHostApi _deviceHostApi = DeviceHostApi(
+    messageChannelSuffix: AntplusDeviceType.heartrate.name.toUpperCase(),
+  );
+
   /// A stream of discovered ANT+ heart rate devices.
   @override
-  Stream<AntplusDevice> get onScanResultStream => onScanResult(
-    instanceName: AntplusDeviceType.heartrate.name.toUpperCase(),
-  );
+  Stream<AntplusDevice> get onScanResultStream => _deviceHostApi.onScanResult();
 
   /// A stream of the connection state for the heart rate device.
   @override
   Stream<AntplusDeviceState> get onDeviceStateChangeStream =>
-      onDeviceStateChange(
-        instanceName: AntplusDeviceType.heartrate.name.toUpperCase(),
-      );
+      _deviceHostApi.onDeviceStateChange();
 
   /// A stream of the battery status of the bike power sensor.
   @override
   Stream<AntplusBatteryStatus> get onBatteryStatusDataStream =>
-      onBatteryStatusData(
-        instanceName: AntplusDeviceType.heartrate.name.toUpperCase(),
-      );
+      _deviceHostApi.onBatteryStatusData();
 
   /// A stream of the real-time heart rate value in beats per minute (bpm).
-  Stream<int> get onHeartRateDataStream => onHeartRateData();
+  Stream<int> get onHeartRateDataStream => _hostApi.onHeartRateData();
 
   /// Starts scanning for nearby ANT+ heart rate monitors.
   @override

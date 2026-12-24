@@ -1,26 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_antplus/flutter_antplus.dart';
-import 'package:flutter_antplus/src/pigeons/bikepower.g.dart';
-import 'package:flutter_antplus/src/pigeons/bikepower_event_channel.g.dart'
+import 'package:flutter_antplus/src/pigeons/bikepower.g.dart'
     show
+        AntplusForceAngleData,
+        AntplusPCOData,
         AntplusPedalSmoothnessData,
+        AntplusRiderPosition,
         AntplusTorqueEffectivenessData,
-        onAdvancedCapabilitiesData,
-        onBalanceData,
-        onCadenceData,
-        onCrankLengthInMm,
-        onPedalSmoothnessData,
-        onPowerData,
-        onTorqueEffectivenessData;
-import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart'
-    show
-        AntplusDevice,
-        AntplusDeviceState,
-        AntplusDeviceType,
-        onBatteryStatusData,
-        onDeviceStateChange,
-        onScanResult;
+        BikepowerHostApi;
+import 'package:flutter_antplus/src/pigeons/device.g.dart';
 
 /// A view model managing the connection and telemetry streams for an
 /// ANT+ Bike Power Meter.
@@ -31,8 +20,6 @@ import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart'
 class AntplusBikepowerViewModel implements AntplusDeviceViewModel {
   new _();
 
-  final BikepowerHostApi _hostApi = BikepowerHostApi();
-
   static AntplusBikepowerViewModel? _instance;
 
   /// The singleton instance of [AntplusBikepowerViewModel].
@@ -40,52 +27,70 @@ class AntplusBikepowerViewModel implements AntplusDeviceViewModel {
   static AntplusBikepowerViewModel get instance =>
       _instance ??= AntplusBikepowerViewModel._();
 
+  final BikepowerHostApi _hostApi = BikepowerHostApi();
+  final DeviceHostApi _deviceHostApi = DeviceHostApi(
+    messageChannelSuffix: AntplusDeviceType.bikepower.name.toUpperCase(),
+  );
+
   /// A stream of discovered ANT+ bike power meters.
   @override
-  Stream<AntplusDevice> get onScanResultStream => onScanResult(
-    instanceName: AntplusDeviceType.bikepower.name.toUpperCase(),
-  );
+  Stream<AntplusDevice> get onScanResultStream => _deviceHostApi.onScanResult();
 
   /// A stream of the connection state for the bike power device.
   @override
   Stream<AntplusDeviceState> get onDeviceStateChangeStream =>
-      onDeviceStateChange(
-        instanceName: AntplusDeviceType.bikepower.name.toUpperCase(),
-      );
+      _deviceHostApi.onDeviceStateChange();
 
   /// A stream of the battery status of the bike power sensor.
   @override
   Stream<AntplusBatteryStatus> get onBatteryStatusDataStream =>
-      onBatteryStatusData(
-        instanceName: AntplusDeviceType.bikepower.name.toUpperCase(),
-      );
+      _deviceHostApi.onBatteryStatusData();
 
   /// A stream of the real-time power value in watts (W).
-  Stream<int> get onPowerDataStream => onPowerData();
+  Stream<int> get onPowerDataStream => _hostApi.onPowerData();
 
   /// A stream of the pedal power balance percentage.
-  Stream<int> get onBalanceDataStream => onBalanceData();
+  Stream<int> get onBalanceDataStream => _hostApi.onBalanceData();
 
   /// A stream of pedal smoothness data containing left and right
   /// smoothness percentages.
   Stream<AntplusPedalSmoothnessData> get onPedalSmoothnessDataStream =>
-      onPedalSmoothnessData();
+      _hostApi.onPedalSmoothnessData();
 
   /// A stream of torque effectiveness data containing left and right
   /// torque effectiveness percentages.
   Stream<AntplusTorqueEffectivenessData> get onTorqueEffectivenessDataStream =>
-      onTorqueEffectivenessData();
+      _hostApi.onTorqueEffectivenessData();
 
   /// A stream of the real-time cadence value in revolutions per minute (rpm)
   /// calculated by the power meter.
-  Stream<int> get onCadenceDataStream => onCadenceData();
+  Stream<int> get onCadenceDataStream => _hostApi.onCadenceData();
 
   /// A stream of crank length data from the bike power meter in millimeters.
-  Stream<double> get onCrankLengthInMmStream => onCrankLengthInMm();
+  Stream<double> get onCrankLengthInMmStream => _hostApi.onCrankLengthInMm();
 
   /// A stream of advanced capabilities data from the bike power meter.
   Stream<AntplusAdvancedCapabilitiesData>
-  get onAdvancedCapabilitiesDataStream => onAdvancedCapabilitiesData();
+  get onAdvancedCapabilitiesDataStream => _hostApi.onAdvancedCapabilitiesData();
+
+  /// A stream of right force angle data from the bike power meter.
+  Stream<AntplusForceAngleData> get onRightForceAngleDataStream =>
+      _hostApi.onRightForceAngleData();
+
+  /// A stream of left force angle data from the bike power meter.
+  Stream<AntplusForceAngleData> get onLeftForceAngleDataStream =>
+      _hostApi.onLeftForceAngleData();
+
+  /// A stream of PCO data from the bike power meter.
+  Stream<AntplusPCOData> get onPCODataStream => _hostApi.onPCOData();
+
+  /// A stream of rider position data from the bike power meter.
+  Stream<AntplusRiderPosition> get onRiderPositionDataStream =>
+      _hostApi.onRiderPositionData();
+
+  /// A stream of torque barycenter angle data from the bike power meter.
+  Stream<int> get onTorqueBarycenterAngleDataStream =>
+      _hostApi.onTorqueBarycenterAngleData();
 
   /// Starts scanning for nearby ANT+ bike power meters.
   @override
@@ -95,9 +100,18 @@ class AntplusBikepowerViewModel implements AntplusDeviceViewModel {
   @override
   Future<void> stopScan() => _hostApi.stopScan();
 
-  /// Connects to a bike power meter with the specified [deviceNumber].
+  /// Connects to a bike power meter with the specified [deviceNumber] and
+  /// [powerChannelPeriod] (default is
+  /// [AntplusPowerChannelPeriod.period4Hertz]).
   @override
-  Future<void> connect(int deviceNumber) => _hostApi.connect(deviceNumber);
+  Future<void> connect(
+    int deviceNumber, {
+    AntplusPowerChannelPeriod? powerChannelPeriod,
+  }) => _hostApi.connect(
+    deviceNumber,
+    powerChannelPeriod:
+        powerChannelPeriod ?? AntplusPowerChannelPeriod.period4Hertz,
+  );
 
   /// Disconnects from the current bike power meter.
   @override
@@ -119,34 +133,30 @@ class AntplusBikepowerViewModel implements AntplusDeviceViewModel {
   Future<void> requestAdvancedCapabilities() =>
       _hostApi.requestAdvancedCapabilities();
 
-  /// Enable or disable the bike power to send data at 8Hz frequency.
+  /// Enable or disable the bike power advanced capabilities.
   ///
-  /// If [enable] is true, the bike power will send data at 8Hz frequency.
-  /// If [enable] is false, the bike power will send data at 4Hz frequency.
-  Future<void> set8Hertz({required bool enable}) =>
-      _hostApi.set8Hertz(enable: enable);
-
-  /// Enable or disable PCO (Phase Compensation Offset).
-  ///
-  /// If [enable] is true, PCO is enabled, otherwise is disabled.
-  Future<void> setPco({required bool enable}) =>
-      _hostApi.setPco(enable: enable);
-
-  /// Enable or disable Power Phase.
-  ///
-  /// If [enable] is true, Power Phase is enabled, otherwise is disabled.
-  Future<void> setPowerPhase({required bool enable}) =>
-      _hostApi.setPowerPhase(enable: enable);
-
-  /// Enable or disable Rider Position.
-  ///
-  /// If [enable] is true, Rider Position is enabled, otherwise is disabled.
-  Future<void> setRiderPosition({required bool enable}) =>
-      _hostApi.setRiderPosition(enable: enable);
-
-  /// Enable or disable Torque Barycenter.
-  ///
-  /// If [enable] is true, Torque Barycenter is enabled, otherwise is disabled.
-  Future<void> setTorqueBarycenter({required bool enable}) =>
-      _hostApi.setTorqueBarycenter(enable: enable);
+  /// If [enable8Hertz] is true, the bike power will send data at 8Hz frequency,
+  /// if false, the bike power will send data at 4Hz frequency, if null ignore
+  /// setting.
+  /// If [enablePowerPhase] is true, Power Phase is enabled,
+  /// if false, Power Phase is disabled, if null ignore setting.
+  /// If [enablePCO] is true, PCO is enabled,
+  /// if false, PCO is disabled, if null ignore setting.
+  /// If [enableRiderPosition] is true, Rider Position is enabled,
+  /// if false, Rider Position is disabled, if null ignore setting.
+  /// If [enableTorqueBarycenter] is true, Torque Barycenter is enabled,
+  /// if false, Torque Barycenter is disabled, if null ignore setting.
+  Future<void> setAdvancedCapabilities({
+    bool? enable8Hertz,
+    bool? enablePowerPhase,
+    bool? enablePCO,
+    bool? enableRiderPosition,
+    bool? enableTorqueBarycenter,
+  }) => _hostApi.setAdvancedCapabilities(
+    enable8Hertz: enable8Hertz,
+    enablePowerPhase: enablePowerPhase,
+    enablePCO: enablePCO,
+    enableRiderPosition: enableRiderPosition,
+    enableTorqueBarycenter: enableTorqueBarycenter,
+  );
 }

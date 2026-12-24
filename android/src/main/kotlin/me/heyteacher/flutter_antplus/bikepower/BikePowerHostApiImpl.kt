@@ -1,44 +1,42 @@
 package me.heyteacher.flutter_antplus.bikepower
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import be.glever.ant.channel.AntChannel
 import be.glever.antplus.common.datapage.AbstractAntPlusDataPage
-import be.glever.antplus.common.datapage.DataPage70Request
-import be.glever.antplus.common.datapage.DataPage81ProductInformation
-import be.glever.antplus.common.datapage.DataPage82BatteryStatus
+import be.glever.antplus.common.datapage.DataPage46Request
+import be.glever.antplus.common.datapage.DataPage51ProductInformation
+import be.glever.antplus.common.datapage.DataPage52BatteryStatus
 import be.glever.antplus.common.datapage.registry.AbstractDataPageRegistry
 import be.glever.antplus.power.PowerChannel
 import be.glever.antplus.power.datapage.PowerDataPageRegistry
+import be.glever.antplus.power.datapage.cycling_dynamics.PowerDataPage14TorqueBarycenter
+import be.glever.antplus.power.datapage.cycling_dynamics.PowerDataPageE0RightForceAngle
+import be.glever.antplus.power.datapage.cycling_dynamics.PowerDataPageE1LeftForceAngle
+import be.glever.antplus.power.datapage.cycling_dynamics.PowerDataPageE2PedalPosition
 import be.glever.antplus.power.datapage.main.PowerDataPage02GetSetParameters
 import be.glever.antplus.power.datapage.main.PowerDataPage10PowerOnly
 import be.glever.antplus.power.datapage.main.PowerDataPage13TorqueEffectivenessPedalSmoothness
 import be.glever.antplus.power.datapage.main.PowerDataSubPage01CrankParameters
-import be.glever.antplus.power.datapage.main.PowerDataSubPage254AdvancedCapabilities2
+import be.glever.antplus.power.datapage.main.PowerDataSubPageFEAdvancedCapabilities2
 import io.flutter.plugin.common.BinaryMessenger
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusAdvancedCapabilitiesData
+import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusForceAngleData
+import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusPCOData
 import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusPedalSmoothnessData
+import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusRiderPosition
 import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusTorqueEffectivenessData
 import me.heyteacher.flutter_antplus.bikepower.pigeons.BikepowerHostApi
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnAdvancedCapabilitiesDataStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnBalanceDataStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnCadenceDataStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnCrankLengthInMmStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnPedalSmoothnessDataStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnPowerDataStreamHandler
-import me.heyteacher.flutter_antplus.bikepower.pigeons.OnTorqueEffectivenessDataStreamHandler
+import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusPowerChannelPeriod
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDevice
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDeviceType
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
 import me.heyteacher.flutter_antplus.logging.pigeons.AntplusLogLevel
-import me.heyteacher.flutter_antplus.usb_adapter.OnUsbAdapterStateChangeStreamHandlerImpl
+import me.heyteacher.flutter_antplus.usb_adapter.UsbAdapterHostApiImpl
 import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 
 /**
@@ -57,7 +55,13 @@ import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
  * - pedal smoothness
  * - torque effectiveness
  *
- * Requests, forwarding to Flutter and sets of:
+ * In 8 Hz transmission (if supported and enabled) listen and forward to Flutter of:
+ * - left and right force angle (if supported and enabled)
+ * - PCO (if supported and enabled)
+ * - rider position (if supported and enabled)
+ * - torque barycenter (if supported and enabled)
+ *
+ * Requests, forwarding to Flutter, and sets of:
  * - crank length in mm
  * - advanced capabilities
  *   - 4Hz
@@ -72,56 +76,86 @@ import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 class BikePowerHostApiImpl(
     binaryMessenger: BinaryMessenger,
     context: Context,
-    onLogDataStreamHandler: OnLogDataStreamHandlerImpl,
-    onUsbAdapterStateChangeHandler: OnUsbAdapterStateChangeStreamHandlerImpl
+    loggingHostApi: LoggingHostApiImpl,
+    usbAdapterHostApi: UsbAdapterHostApiImpl
 ) : AbstractHostApi(
-    binaryMessenger, context, onLogDataStreamHandler, onUsbAdapterStateChangeHandler
+    binaryMessenger, context, loggingHostApi, usbAdapterHostApi
 ), BikepowerHostApi {
-
     companion object {
         private val _TAG: String = BikePowerHostApiImpl::class.java.simpleName
     }
-
+    //private var _deviceNumber: Long? = null
+    private var _advancedCapabilities: PowerDataSubPageFEAdvancedCapabilities2? = null
     private val _powerDataPageRegistry = PowerDataPageRegistry()
-    private val _onPowerDataStreamHandler: OnPowerDataStreamHandlerImpl =
-        OnPowerDataStreamHandlerImpl()
-    private val _onBalanceDataStreamHandler: OnBalanceDataStreamHandlerImpl =
-        OnBalanceDataStreamHandlerImpl()
-    private val _onCadenceDataStreamHandler: OnCadenceDataStreamHandlerImpl =
-        OnCadenceDataStreamHandlerImpl()
-    private val _onPedalSmoothnessDataStreamHandler: OnPedalSmoothnessDataStreamHandlerImpl =
-        OnPedalSmoothnessDataStreamHandlerImpl()
-    private val _onTorqueEffectivenessDataStreamHandler: OnTorqueEffectivenessDataStreamHandlerImpl =
-        OnTorqueEffectivenessDataStreamHandlerImpl()
-
-    private val _onCrankLengthInMmStreamHandler: OnCrankLengthInMmStreamHandlerImpl =
-        OnCrankLengthInMmStreamHandlerImpl()
-
-    private val _onAdvancedCapabilitiesDataStreamHandler: OnAdvancedCapabilitiesDataStreamHandlerImpl =
-        OnAdvancedCapabilitiesDataStreamHandlerImpl()
-
-    private val _scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val _powerFlow = MutableSharedFlow<Long>(replay = 0)
+    private val _cadenceFlow = MutableSharedFlow<Long>(replay = 0)
+    private val _balanceFlow = MutableSharedFlow<Long>(replay = 0)
+    private val _pedalSmoothnessFlow = MutableSharedFlow<AntplusPedalSmoothnessData>(replay = 0)
+    private val _torqueEffectivenessFlow =
+        MutableSharedFlow<AntplusTorqueEffectivenessData>(replay = 0)
+    private val _crankLengthInMmFlow = MutableSharedFlow<Double>(replay = 0)
+    private val _advancedCapabilitiesFlow =
+        MutableSharedFlow<AntplusAdvancedCapabilitiesData>(replay = 0)
+    private val _rightForceAngleFlow = MutableSharedFlow<AntplusForceAngleData>(replay = 0)
+    private val _leftForceAngleFlow = MutableSharedFlow<AntplusForceAngleData>(replay = 0)
+    private val _pcoFlow = MutableSharedFlow<AntplusPCOData>(replay = 0)
+    private val _riderPositionFlow = MutableSharedFlow<AntplusRiderPosition>(replay = 0)
+    private val _torqueBarycenterAngleFlow = MutableSharedFlow<Long>(replay = 0)
+    private var _powerChannelPeriod = AntplusPowerChannelPeriod.PERIOD4HERTZ
 
     /**
      * Registers all Pigeon Host APIs and event stream handlers on initialization.
      */
     init {
         BikepowerHostApi.setUp(binaryMessenger, this)
-        OnPowerDataStreamHandler.register(binaryMessenger, _onPowerDataStreamHandler)
-        OnPedalSmoothnessDataStreamHandler.register(
-            binaryMessenger, _onPedalSmoothnessDataStreamHandler
-        )
-        OnBalanceDataStreamHandler.register(binaryMessenger, _onBalanceDataStreamHandler)
-        OnCadenceDataStreamHandler.register(binaryMessenger, _onCadenceDataStreamHandler)
-        OnTorqueEffectivenessDataStreamHandler.register(
-            binaryMessenger, _onTorqueEffectivenessDataStreamHandler
-        )
-        OnCrankLengthInMmStreamHandler.register(
-            binaryMessenger, _onCrankLengthInMmStreamHandler
-        )
-        OnAdvancedCapabilitiesDataStreamHandler.register(
-            binaryMessenger, _onAdvancedCapabilitiesDataStreamHandler
-        )
+    }
+
+    override fun onPowerData(): Flow<Long> {
+        return _powerFlow
+    }
+
+    override fun onCadenceData(): Flow<Long> {
+        return _cadenceFlow
+    }
+
+    override fun onBalanceData(): Flow<Long> {
+        return _balanceFlow
+    }
+
+    override fun onPedalSmoothnessData(): Flow<AntplusPedalSmoothnessData> {
+        return _pedalSmoothnessFlow
+    }
+
+    override fun onTorqueEffectivenessData(): Flow<AntplusTorqueEffectivenessData> {
+        return _torqueEffectivenessFlow
+    }
+
+    override fun onCrankLengthInMm(): Flow<Double> {
+        return _crankLengthInMmFlow
+    }
+
+    override fun onAdvancedCapabilitiesData(): Flow<AntplusAdvancedCapabilitiesData> {
+        return _advancedCapabilitiesFlow
+    }
+
+    override fun onRightForceAngleData(): Flow<AntplusForceAngleData> {
+        return _rightForceAngleFlow
+    }
+
+    override fun onLeftForceAngleData(): Flow<AntplusForceAngleData> {
+        return _leftForceAngleFlow
+    }
+
+    override fun onPCOData(): Flow<AntplusPCOData> {
+        return _pcoFlow
+    }
+
+    override fun onRiderPositionData(): Flow<AntplusRiderPosition> {
+        return _riderPositionFlow
+    }
+
+    override fun onTorqueBarycenterAngleData(): Flow<Long> {
+        return _torqueBarycenterAngleFlow
     }
 
     override fun deviceType(): AntplusDeviceType {
@@ -133,19 +167,49 @@ class BikePowerHostApiImpl(
     }
 
     override fun deviceChannel(deviceNumber: Long?): AntChannel {
-        return PowerChannel(
-            UsbAntplusAdapterManager.getInstance().getAntplusUsbAdapter(), deviceNumber
+        log(
+            tag = _TAG,
+            level = AntplusLogLevel.INFO,
+            message = "<deviceChannel>: deviceNumber $deviceNumber powerChannelPeriod $_powerChannelPeriod"
         )
+        return PowerChannel(
+            UsbAntplusAdapterManager.getInstance().getAntplusUsbAdapter(), deviceNumber,
+            be.glever.antplus.power.constants.PowerChannelPeriod.valueOf(_powerChannelPeriod.name)
+        )
+
+    }
+
+    /**
+     * Connects to the bike power meter identified by the device number with specified period
+     * (4 Hertz or 8 Hertz).
+     * @param deviceNumber the device number
+     */
+    override fun connect(deviceNumber: Long) {
+        super.connect(deviceNumber)
+        requestAdvancedCapabilities()
+    }
+
+    /**
+     * Connects to the bike power meter identified by the device number with specified period
+     * (4 Hertz or 8 Hertz).
+     * @param deviceNumber the device number
+     * @param powerChannelPeriod the period (4 Hertz or 8 Hertz).
+     */
+    override fun connect(deviceNumber: Long, powerChannelPeriod: AntplusPowerChannelPeriod) {
+        _powerChannelPeriod = powerChannelPeriod
+        this.connect(deviceNumber)
     }
 
     override fun handleScanDataPage(dataPage: AbstractAntPlusDataPage) {
-        if (dataPage is DataPage81ProductInformation) {
-            Handler(Looper.getMainLooper()).post {
-                onScanResultStreamHandler.add(
-                    AntplusDevice(
-                        dataPage.deviceNumber, dataPage.deviceNumberAsString, deviceType()
+        if (dataPage is DataPage51ProductInformation) {
+                scope.launch {
+                    scanResultFlow.emit(
+                        AntplusDevice(
+                            dataPage.deviceNumber,
+                            dataPage.deviceNumberAsString,
+                            deviceType()
+                        )
                     )
-                )
             }
         }
     }
@@ -153,34 +217,93 @@ class BikePowerHostApiImpl(
     override fun handleConnectedDataPage(dataPage: AbstractAntPlusDataPage) {
         when (dataPage) {
             is PowerDataPage10PowerOnly -> {
-                Handler(Looper.getMainLooper()).post {
-                    _onPowerDataStreamHandler.add(dataPage.instantaneousPower.toLong())
-                    _onCadenceDataStreamHandler.add(dataPage.instantaneousCadence.toLong())
-                    _onBalanceDataStreamHandler.add(dataPage.pedalPowerDistribution.percentage.toLong())
+                scope.launch {
+                    _powerFlow.emit(dataPage.instantaneousPower.toLong())
+                    _cadenceFlow.emit(dataPage.instantaneousCadence.toLong())
+                    _balanceFlow.emit(
+                        dataPage.pedalPowerDistribution.percentage.toLong()
+                    )
                 }
             }
 
             is PowerDataPage13TorqueEffectivenessPedalSmoothness -> {
-                Handler(Looper.getMainLooper()).post {
-                    _onTorqueEffectivenessDataStreamHandler.add(
+                scope.launch {
+                    _torqueEffectivenessFlow.emit(
                         AntplusTorqueEffectivenessData(
-                            dataPage.leftTorqueEffectiveness.toDouble(),
-                            dataPage.rightTorqueEffectiveness.toDouble()
+                            dataPage.leftTorqueEffectiveness.toLong(),
+                            dataPage.rightTorqueEffectiveness.toLong()
                         )
                     )
-                    _onPedalSmoothnessDataStreamHandler.add(
+                    _pedalSmoothnessFlow.emit(
                         AntplusPedalSmoothnessData(
-                            dataPage.combinedPedalSmoothness == 0,
-                            dataPage.leftPedalSmoothness.toDouble(),
-                            dataPage.rightPedalSmoothness.toDouble()
+                            dataPage.isCombinedPedalSmoothness,
+                            dataPage.leftPedalSmoothness?.toLong(),
+                            dataPage.rightPedalSmoothness?.toLong(),
+                            dataPage.combinedPedalSmoothness?.toLong(),
                         )
                     )
                 }
             }
 
-            is DataPage82BatteryStatus -> {
-                Handler(Looper.getMainLooper()).post {
-                    onBatteryStatusDataStreamHandler.add(
+            is PowerDataPageE0RightForceAngle -> {
+                scope.launch {
+                    _rightForceAngleFlow.emit(
+                        AntplusForceAngleData(
+                            dataPage.startAngle.toLong(),
+                            dataPage.endAngle.toLong(),
+                            dataPage.startPeakAngle.toLong(),
+                            dataPage.endPeakAngle.toLong(),
+                            dataPage.averageTorgue.toLong()
+                        )
+                    )
+                }
+            }
+
+            is PowerDataPageE1LeftForceAngle -> {
+                scope.launch {
+                    _leftForceAngleFlow.emit(
+                        AntplusForceAngleData(
+                            dataPage.startAngle.toLong(),
+                            dataPage.endAngle.toLong(),
+                            dataPage.startPeakAngle.toLong(),
+                            dataPage.endPeakAngle.toLong(),
+                            dataPage.averageTorgue.toLong()
+                        )
+                    )
+                }
+            }
+
+            is PowerDataPageE2PedalPosition -> {
+                scope.launch {
+                    if (dataPage.riderPosition != null) {
+                        _riderPositionFlow.emit(
+                            AntplusRiderPosition.ofRaw(dataPage.riderPosition.value)!!
+                        )
+                    }
+                    if (_advancedCapabilities?.isPCOEnabled == true) {
+                        _pcoFlow.emit(
+                            AntplusPCOData(
+                                dataPage.rightPCO.toLong(),
+                                dataPage.leftPCO.toLong(),
+                                dataPage.cadence.toLong()
+                            )
+                        )
+                    }
+                }
+            }
+
+            is PowerDataPage14TorqueBarycenter -> {
+                scope.launch {
+                    _torqueBarycenterAngleFlow.emit(
+                        dataPage.torqueBarycenterAngle.toLong()
+                    )
+                }
+
+            }
+
+            is DataPage52BatteryStatus -> {
+                scope.launch {
+                    batteryStatusFlow.emit(
                         AntplusBatteryStatus.ofRaw(dataPage.batteryStatus.value)
                             ?: AntplusBatteryStatus.INVALID
                     )
@@ -190,19 +313,42 @@ class BikePowerHostApiImpl(
             is PowerDataPage02GetSetParameters -> {
                 log(
                     _TAG,
-                    AntplusLogLevel.DEBUG,
-                    "(handleConnectedDataPage): PowerDataPage02GetSetParameters sub page ${dataPage.subPage}"
+                    AntplusLogLevel.INFO,
+                    "(handleConnectedDataPage): PowerDataPage02GetSetParameters " +
+                            "sub page ${dataPage.subPage}"
                 )
                 when (val subPage = dataPage.subPage) {
                     is PowerDataSubPage01CrankParameters -> {
-                        Handler(Looper.getMainLooper()).post {
-                            _onCrankLengthInMmStreamHandler.add(subPage.crankLengthInMillimeters)
+                        scope.launch {
+                            _crankLengthInMmFlow.emit(subPage.crankLengthInMillimeters)
                         }
                     }
 
-                    is PowerDataSubPage254AdvancedCapabilities2 -> {
-                        Handler(Looper.getMainLooper()).post {
-                            _onAdvancedCapabilitiesDataStreamHandler.add(
+                    is PowerDataSubPageFEAdvancedCapabilities2 -> {
+                        _advancedCapabilities = subPage
+//                        val deviceNumber = _deviceNumber!!;
+//                        // if 8 Hertz transmission is enabled and current connection transmits
+//                        // at 4 Hertz, switch transmission to 8 Hertz
+//                        if (_powerChannelPeriod == PowerChannelPeriod.PERIOD4HERTZ &&
+//                            subPage.is8HertzEnabled
+//                        ) {
+//                            connect(
+//                                deviceNumber,
+//                                PowerChannelPeriod.PERIOD8HERTZ
+//                            )
+//                        }
+//                        // if 8 Hertz transmission is disabled and current connection transmits
+//                        // at 8 Hertz, switch transmission to 4 Hertz
+//                        else if (_powerChannelPeriod == PowerChannelPeriod.PERIOD8HERTZ &&
+//                            !subPage.is8HertzEnabled
+//                        ) {
+//                            connect(
+//                                deviceNumber,
+//                                PowerChannelPeriod.PERIOD4HERTZ
+//                            )
+//                        }
+                        scope.launch {
+                            _advancedCapabilitiesFlow.emit(
                                 AntplusAdvancedCapabilitiesData(
                                     is4HertzEnabled = subPage.is4HertzEnabled,
                                     is4HertzSupported = subPage.is4HertzSupported,
@@ -226,9 +372,9 @@ class BikePowerHostApiImpl(
     }
 
     override fun requestCrankLengthInMm() {
-        log(_TAG, AntplusLogLevel.INFO,"<requestCrankLengthInMm>")
+        log(_TAG, AntplusLogLevel.INFO, "<requestCrankLengthInMm>")
         sendDataPage(
-            DataPage70Request(
+            DataPage46Request(
                 2,
                 false,
                 false,
@@ -238,25 +384,20 @@ class BikePowerHostApiImpl(
         )
     }
 
-    //private val _setRequestDelay = 1000.milliseconds
-
     override fun setCrankLengthInMm(crankLengthInMm: Double) {
-        log(_TAG, AntplusLogLevel.INFO,"<setCrankLengthInMm>: $crankLengthInMm")
+        log(_TAG, AntplusLogLevel.INFO, "<setCrankLengthInMm>: $crankLengthInMm")
         sendDataPage(
             PowerDataPage02GetSetParameters(
                 PowerDataSubPage01CrankParameters(crankLengthInMm)
             )
         )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestCrankLengthInMm()
-        }
+        requestCrankLengthInMm()
     }
 
     override fun requestAdvancedCapabilities() {
-        log(_TAG, AntplusLogLevel.INFO,"<requestAdvancedCapabilities>")
+        log(_TAG, AntplusLogLevel.INFO, "<requestAdvancedCapabilities>")
         sendDataPage(
-            DataPage70Request(
+            DataPage46Request(
                 2,
                 false,
                 false,
@@ -266,81 +407,32 @@ class BikePowerHostApiImpl(
         )
     }
 
-    override fun set8Hertz(enable: Boolean) {
-        log(_TAG, AntplusLogLevel.INFO,"<set8Hertz>: $enable")
+    override fun setAdvancedCapabilities(
+        enable8Hertz: Boolean?,
+        enablePowerPhase: Boolean?,
+        enablePCO: Boolean?,
+        enableRiderPosition: Boolean?,
+        enableTorqueBarycenter: Boolean?
+    ) {
+        log(
+            _TAG,
+            AntplusLogLevel.INFO,
+            "<setAdvancedCapabilities>: enable8Hertz $enable8Hertz " +
+                    "enablePowerPhase $enablePowerPhase enablePCO $enablePCO " +
+                    "enableRiderPosition $enableRiderPosition " +
+                    "enableTorqueBarycenter $enableTorqueBarycenter"
+        )
         sendDataPage(
             PowerDataPage02GetSetParameters(
-                PowerDataSubPage254AdvancedCapabilities2.createHertzSetter(enable)
+                PowerDataSubPageFEAdvancedCapabilities2(
+                    enable8Hertz,
+                    enablePowerPhase,
+                    enablePCO,
+                    enableRiderPosition,
+                    enableTorqueBarycenter
+                )
             )
         )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestAdvancedCapabilities()
-        }
-    }
-
-    override fun setPowerPhase(enable: Boolean) {
-        log(_TAG, AntplusLogLevel.INFO,"<setPowerPhase>: $enable")
-        sendDataPage(
-            PowerDataPage02GetSetParameters(
-                PowerDataSubPage254AdvancedCapabilities2.createPowerPhaseSetter(enable)
-            )
-        )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestAdvancedCapabilities()
-        }
-    }
-
-    override fun setPco(enable: Boolean) {
-        log(_TAG, AntplusLogLevel.INFO,"<setPco>: $enable")
-        sendDataPage(
-            PowerDataPage02GetSetParameters(
-                PowerDataSubPage254AdvancedCapabilities2.createPCOSetter(enable)
-            )
-        )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestAdvancedCapabilities()
-        }
-    }
-
-    override fun setRiderPosition(enable: Boolean) {
-        log(_TAG, AntplusLogLevel.INFO,"<setRiderPosition>: $enable")
-        sendDataPage(
-            PowerDataPage02GetSetParameters(
-                PowerDataSubPage254AdvancedCapabilities2.createRiderPositionSetter(enable)
-            )
-        )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestAdvancedCapabilities()
-        }
-    }
-
-    override fun setTorqueBarycenter(enable: Boolean) {
-        log(_TAG, AntplusLogLevel.INFO,"<setTorqueBarycenter>: $enable")
-        sendDataPage(
-            PowerDataPage02GetSetParameters(
-                PowerDataSubPage254AdvancedCapabilities2.createTorqueBarycenterSetter(enable)
-            )
-        )
-        _scope.launch {
-            //delay(_setRequestDelay)
-            requestAdvancedCapabilities()
-        }
-    }
-
-    /** Closes all active event stream listeners. Called when the plugin is detached from the engine. */
-    override fun close() {
-        super.close()
-        // close bikepower listeners
-        _onPowerDataStreamHandler.onEventsDone()
-        _onBalanceDataStreamHandler.onEventsDone()
-        _onCadenceDataStreamHandler.onEventsDone()
-        _onTorqueEffectivenessDataStreamHandler.onEventsDone()
-        _onPedalSmoothnessDataStreamHandler.onEventsDone()
-        _onAdvancedCapabilitiesDataStreamHandler.onEventsDone()
-        _onCrankLengthInMmStreamHandler.onEventsDone()
+        requestAdvancedCapabilities()
     }
 }

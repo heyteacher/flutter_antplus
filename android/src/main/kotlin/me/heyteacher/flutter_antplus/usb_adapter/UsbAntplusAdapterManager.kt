@@ -8,8 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import be.glever.ant.AntException
 import be.glever.ant.message.data.BroadcastDataMessage
 import be.glever.ant.usb.AndroidAntUsbDeviceFactory
@@ -21,7 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
 import me.heyteacher.flutter_antplus.logging.OnLogDataStreamLogger
 import me.heyteacher.flutter_antplus.logging.pigeons.AntplusLogLevel
 import me.heyteacher.flutter_antplus.usb_adapter.pigeons.AntplusUsbAdapterState
@@ -55,8 +53,8 @@ class UsbAntplusAdapterManager private constructor() {
     }
 
     private var _usbAntplusAdapter: AndroidAntUsbDevice? = null
-    private var _onLogDataStreamHandler: OnLogDataStreamHandlerImpl? = null
-    private var _onUsbAdapterStateChangeStreamHandler: OnUsbAdapterStateChangeStreamHandlerImpl? =
+    private var _loggingHostApi: LoggingHostApiImpl? = null
+    private var _usbAdapterHostApi: UsbAdapterHostApiImpl? =
         null
     private val _pendingCallbacks: MutableList<(() -> Unit)?> = mutableListOf()
 
@@ -88,18 +86,18 @@ class UsbAntplusAdapterManager private constructor() {
     }
 
     /**
-     * Initializes the listeners
-     * @param onLogDataListener the log listener
-     * @param onRequestAccessListener the request access listener
+     * Initializes the host apis
+     * @param loggingHostApi the log host api
+     * @param usbAdapterHostApi the usb adapter host api
      */
     fun initializeListeners(
-        onLogDataListener: OnLogDataStreamHandlerImpl?,
-        onRequestAccessListener: OnUsbAdapterStateChangeStreamHandlerImpl?
+        loggingHostApi: LoggingHostApiImpl?,
+        usbAdapterHostApi: UsbAdapterHostApiImpl?,
     ) {
         log(_TAG, AntplusLogLevel.DEBUG, "<initializeListeners>:")
         // set the listeners
-        this._onLogDataStreamHandler = onLogDataListener
-        this._onUsbAdapterStateChangeStreamHandler = onRequestAccessListener
+        this._loggingHostApi = loggingHostApi
+        this._usbAdapterHostApi = usbAdapterHostApi
     }
 
     /**
@@ -148,10 +146,10 @@ class UsbAntplusAdapterManager private constructor() {
         // set usb adapter as the first available device if found
         this._usbAntplusAdapter = AndroidAntUsbDeviceFactory.getAvailableAntDevices(
             context,
-            OnLogDataStreamLogger(this._onLogDataStreamHandler!!, "j-antplus")
+            OnLogDataStreamLogger(this._loggingHostApi!!, "j-antplus")
         ).stream().findFirst().getOrElse {
             // no adapter available, yield and adapter not detected message
-            _onUsbAdapterStateChangeStreamHandler?.add(
+            _usbAdapterHostApi?.emit(
                 AntplusUsbAdapterState.DETACHED
             )
             log(_TAG, AntplusLogLevel.ERROR, "(initializeUsbAdapter): adapter not detected")
@@ -232,7 +230,7 @@ class UsbAntplusAdapterManager private constructor() {
      * @param channelNumber the number of channel to close
      */
     fun closeChannel(channelNumber: Byte) {
-        log(_TAG, AntplusLogLevel.DEBUG, "<checkPermission>: channelNumber $channelNumber")
+        log(_TAG, AntplusLogLevel.DEBUG, "<closeChannel>: channelNumber $channelNumber")
         _usbAntplusAdapter?.closeChannel(channelNumber)
     }
 
@@ -364,7 +362,7 @@ class UsbAntplusAdapterManager private constructor() {
                         _scope.launch {
                             invokePendingCallbacks()
                         }
-                        _onUsbAdapterStateChangeStreamHandler?.add(AntplusUsbAdapterState.ATTACHED)
+                        _usbAdapterHostApi?.emit(AntplusUsbAdapterState.ATTACHED)
                     }
 
                     UsbManager.ACTION_USB_DEVICE_DETACHED -> {
@@ -374,7 +372,7 @@ class UsbAntplusAdapterManager private constructor() {
                             "(onReceive): usb adapter detached, close it"
                         )
                         close()
-                        _onUsbAdapterStateChangeStreamHandler?.add(
+                        _usbAdapterHostApi?.emit(
                             AntplusUsbAdapterState.DETACHED
                         )
                     }
@@ -403,22 +401,18 @@ class UsbAntplusAdapterManager private constructor() {
                                     AntplusLogLevel.WARNING,
                                     "(onReceive): permission NOT granted on on usb adapter"
                                 )
-                                Handler(Looper.getMainLooper()).post {
-                                    _onUsbAdapterStateChangeStreamHandler?.add(
+                                _usbAdapterHostApi?.emit(
                                         AntplusUsbAdapterState.PERMISSION_NOT_GRANTED
-                                    )
-                                }
+                                )
                             }
                         }
                     }
                 }
             } catch (e: AntException) {
                 log(_TAG, AntplusLogLevel.ERROR, "(onReceive):", e)
-                Handler(Looper.getMainLooper()).post {
-                    _onUsbAdapterStateChangeStreamHandler?.add(
+                    _usbAdapterHostApi?.emit(
                         AntplusUsbAdapterState.DETACHED
                     )
-                }
             }
         }
     }
@@ -429,6 +423,6 @@ class UsbAntplusAdapterManager private constructor() {
         message: String,
         throwable: Throwable? = null
     ) {
-        AbstractHostApi.log(tag, level, message, throwable, _onLogDataStreamHandler)
+        AbstractHostApi.log(tag, level, message, throwable, _loggingHostApi)
     }
 }
