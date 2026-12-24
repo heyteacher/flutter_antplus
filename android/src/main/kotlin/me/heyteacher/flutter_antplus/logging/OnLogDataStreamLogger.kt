@@ -6,7 +6,7 @@ import org.slf4j.Logger
 import org.slf4j.Marker
 import org.slf4j.helpers.MessageFormatter
 
-class OnLogDataStreamLogger(val onLogDataStreamHandler: OnLogDataStreamHandlerImpl, val loggerName:String) : Logger {
+class OnLogDataStreamLogger(val loggingHostApiImpl: LoggingHostApiImpl, val loggerName:String) : Logger {
 
     override fun getName(): String {
         return loggerName
@@ -18,7 +18,7 @@ class OnLogDataStreamLogger(val onLogDataStreamHandler: OnLogDataStreamHandlerIm
             level,
             "${format(msg, argArray)}",
             throwable,
-            onLogDataStreamHandler)
+            loggingHostApiImpl)
     }
 
     private fun format(messagePattern: String?, argArray: Array<Any?>?): String? {

@@ -19,6 +19,13 @@ It allows seamless scanning, connection, and data acquisition from multiple fitn
 - [flutter_antplus](#flutter_antplus)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
+    - [Heart Rate Monitor (HRM) stream](#heart-rate-monitor-hrm-stream)
+    - [Bike Power Meter streams](#bike-power-meter-streams)
+    - [Bike Power Meter settings](#bike-power-meter-settings)
+    - [Cadence Sensor stream](#cadence-sensor-stream)
+    - [Device streams](#device-streams)
+    - [USB Adapter stream](#usb-adapter-stream)
+    - [Logging](#logging)
   - [Requirements](#requirements)
   - [Flutter ANT+ demo](#flutter-ant-demo)
   - [Android Setup](#android-setup)
@@ -44,39 +51,69 @@ It allows seamless scanning, connection, and data acquisition from multiple fitn
 
 ## Features
 
-- __Heart Rate Monitor (HRM)__
-  - Real-time Heart Rate (bpm) stream
+### __Heart Rate Monitor (HRM)__ stream
 
-- __Bike Power Meter__
-  - Real-time Power (watts)
-  - Real-time Cadence (rpm)
-  - Pedal Balance (%)
-  - Left & Right Pedal Smoothness (%)
-  - Left & Right Torque Effectiveness (%)
-  - Battery status tracking
-  - Power Bike Settings
-    - Show and update crank length (in mm)
-    - Show and update Advanced Capabilities
-      - 4 Hertz Trasmission
-      - 8 Hertz Trasmission
-      - PCO (Platform Center Offset)
-      - Power Phase
-      - Rider Position
-    - Torque Barycenter
+- Real-time Heart Rate (bpm)
 
-- __Cadence Sensor__
-  - Real-time Cadence (rpm)
+### __Bike Power Meter__ streams
 
-- __Common API (`AntplusDeviceViewModel`)__
-  - Universal start/stop scan interface
-  - State monitoring (`onDeviceStateChangeStream`)
-  - Subscriptions status tracking (`onRequestAccessResultStream`)
+- Real-time power (watts)
+- Real-time cadence (rpm)
+- Pedal balance (%)
+- `Pedal Smoothness`
+  - Left and roght pedal smoothness (%)
+-`Torque Effectiveness`
+  - Left and right torque effectiveness (%)
+- Battery status
+  - `NEW`, `GOOD`, `OK`, `LOW`, `CRITICAL`, `INVALID`
+- Settings
+  - crank length (in mm)
+  - `Advanced Capabilities`
+    - `4 Hertz` trasmission
+    - `8 Hertz` trasmission
+    - `PCO` (Platform Center Offset)
+    - `Power Phase`
+    - `Rider Position`
+    - `Torque Barycenter`
+- `Power Phase` (if supported and enabled)
+  - Left and right, start and stop force angle (deg)
+  - Left and right, start and stop peak force angle (deg)
+- `Rider Position` (if supported and enabled)
+  - `SEATED`, `TRANSITION_TO_SEATED`, `STANDING`, `TRANSITION_TO_STRANDING`
+- `PCO` (if supported and enabled)
+  - Right and left PCO (mm)
+  - Cadence
+- `Torque Barycenter`(if supported and enabled)
+  - Torque barycenter Angle (deg)
 
-- __USB Adapter__
-  - USB Adapter state monitoring (`onUsbAdapterStateChangeStream`)
+### __Bike Power Meter__ settings
 
-- __Plugin Logging__
-  - Integrated debug logging through the `AntplusLogging` singleton
+- crank length (in mm)
+- `Advanced Capabilities`
+  - `4 Hertz` trasmission
+  - `8 Hertz` trasmission
+  - `PCO` (Platform Center Offset)
+  - `Power Phase`
+  - `Rider Position`
+  - `Torque Barycenter`
+  
+### __Cadence Sensor__ stream
+  
+- Real-time Cadence (rpm)
+
+### __Device__ streams
+
+- Start, stop and scan interface
+- State monitoring (`onDeviceStateChangeStream`)
+- Subscriptions status tracking (`onRequestAccessResultStream`)
+
+### __USB Adapter__ stream
+
+- USB Adapter state monitoring (`onUsbAdapterStateChangeStream`)
+
+### __Logging__
+  
+- Integrated debug logging through the `AntplusLogging` singleton
 
 ## Requirements
 
@@ -231,6 +268,27 @@ powerModel.onTorqueEffectivenessDataStream.listen((data) {
 powerModel.onBatteryStatusDataStream.listen((status) {
   print('Battery Status: ${status.name}');
 });
+
+powerModel.onRightForceAngleDataStream.listen((event) { 
+  print('Right Force Angle: $event');
+})
+
+powerModel.onLeftForceAngleDataStream.listen((event) {
+  print('Left Force Angle: $event');
+})
+
+powerModel.onPCODataStream.listen((event){
+  print('PCO: $event');
+})
+
+powerModel.onRiderPositionDataStream.listen((event)  {
+  print('Rider Position: $event');
+});
+
+powerModel.onTorqueBarycenterAngleDataStream.listen((event) {
+  print('Torque Barycenter Angle: $event');
+})
+
 ```
 
 #### Cadence
@@ -284,12 +342,12 @@ powerModel.onAdvancedCapabilitiesDataStream.listen((capabilities) {
 powerModel.requestAdvancedCapabilities();
 
 // Set Advanced Capabilities, if the values is changed in the power meter the new values is sent from the stream
-powerModel.set8Hertz(enable: true);
-powerModel.setPCO(enable: true);
-powerModel.setPowerPhase(enable: true);
-powerModel.setRiderPosition(enable: true);
-powerModel.setTorqueBarycenter(enable: true);
-
+powerModel.setAdvancedCapabilities(
+  enable8Hz: true, 
+  enablePCO: true, 
+  enablePowerPhase: true, 
+  enableRiderPosition: true, 
+  enableTorqueBarycenter: true);
 ```
 
 > [!IMPORTANT]
@@ -297,6 +355,10 @@ powerModel.setTorqueBarycenter(enable: true);
 >
 > - When `8 Hertz Transmission` is enabled, `4 Hertz Transmission` is disabled automatically.
 > - When `4 Hertz Transmission` is enabled, `8 Hertz Transmission` is disabled automatically.
+>
+> Advanced Capabilities can be set only if power device is connected.
+>
+> Advanced Capabilities must be set every connection because device forgets them after power off.
 
 #### Power Bike Settings Widgets
 
@@ -314,8 +376,6 @@ AntPlusBikePowerSettings(
         'crank length (mm) '
         '${FormatterHelper.doubleFormat(crankLengthInMm)}',
   ),
-  is8hertzCallback: ({required enable}) async =>
-      showSnackBar(context: context, message: '8 Hertz enabled? $enable'),
 )
 ```
 
@@ -329,8 +389,6 @@ AntPlusBikePowerSettingsButton(
         'crank length (mm) '
         '${FormatterHelper.doubleFormat(crankLengthInMm)}',
   ),
-  is8hertzCallback: ({required enable}) async =>
-      showSnackBar(context: context, message: '8 Hertz enabled? $enable'),
 )
 ```
 
@@ -360,24 +418,21 @@ script which is calling the following commands:
 ```bash
 # Bike Power
 dart run pigeon --input pigeons/bikepower.dart 
-dart run pigeon --input pigeons/bikepower_event_channel.dart 
 
 # Heart Rate
 dart run pigeon --input pigeons/heartrate.dart 
-dart run pigeon --input pigeons/heartrate_event_channel.dart 
 
 # Cadence
 dart run pigeon --input pigeons/cadence.dart 
-dart run pigeon --input pigeons/cadence_event_channel.dart 
 
 # Logging
-dart run pigeon --input pigeons/logging_event_channel.dart 
+dart run pigeon --input pigeons/logging.dart 
 
 # Device
-dart run pigeon --input pigeons/device_event_channel.dart 
+dart run pigeon --input pigeons/device.dart 
 
 # USB Adapter
-dart run pigeon --input pigeons/usb_adapter_event_channel.dart
+dart run pigeon --input pigeons/usb_adapter.dart
 ```
 
 ## Credits

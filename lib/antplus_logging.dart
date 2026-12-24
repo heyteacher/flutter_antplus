@@ -1,10 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_antplus/src/pigeons/logging_event_channel.g.dart'
-    show AntplusLogData, AntplusLogLevel, onLogData;
+import 'package:flutter_antplus/src/pigeons/logging.g.dart';
 import 'package:logging/logging.dart';
-
-export 'src/pigeons/logging_event_channel.g.dart' show AntplusLogData;
 
 /// A utility class for handling logging within the ANT+ plugin.
 ///
@@ -22,6 +19,8 @@ class AntplusLogging {
   // ignore: prefer_constructors_over_static_methods
   static AntplusLogging get instance => _instance ??= AntplusLogging._();
 
+  final LoggingHostApi _hostApi = LoggingHostApi();
+
   /// Initializes the log listener.
   ///
   /// Listens to native ANT+ plugin logs and forwards them to a standard
@@ -34,7 +33,7 @@ class AntplusLogging {
   /// - error -> severe
   void initLog() {
     unawaited(_onLogDataStreamSubscription?.cancel());
-    _onLogDataStreamSubscription = onLogData().listen(
+    _onLogDataStreamSubscription = _hostApi.onLogData().listen(
       (event) => switch (event.level) {
         AntplusLogLevel.verbose => Logger(event.tag).finest(event.message),
         AntplusLogLevel.debug => Logger(event.tag).finer(event.message),

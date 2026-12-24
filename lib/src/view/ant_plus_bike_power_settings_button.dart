@@ -24,7 +24,6 @@ import 'package:material_ui/material_ui.dart';
 /// Two callbacks can be provided:
 ///
 /// - [_crankLengthCallback]: callback invokend whenthe crank length is set
-/// - [_is8hertzCallback]: callback invokend when the 8Hz is set
 ///
 class AntPlusBikePowerSettingsButton extends StatelessWidget {
   /// Creates [AntPlusBikePowerSettingsButton]
@@ -32,7 +31,6 @@ class AntPlusBikePowerSettingsButton extends StatelessWidget {
   /// Two callbacks can be provided:
   ///
   /// - [_crankLengthCallback] callback invokend whenthe crank length is set
-  /// - [_is8hertzCallback] callback invokend when the 8Hz is set
   ///
   /// An icon can be provided:
   /// - [_icon] the icon to be displayed
@@ -40,13 +38,11 @@ class AntPlusBikePowerSettingsButton extends StatelessWidget {
   const new({
     super.key,
     this._crankLengthCallback,
-    this._is8hertzCallback,
     this._icon = const Icon(Icons.settings),
   });
 
   final Future<void> Function({required double crankLengthInMm})?
   _crankLengthCallback;
-  final Future<void> Function({required bool enable})? _is8hertzCallback;
   final Icon _icon;
 
   @override
@@ -55,7 +51,6 @@ class AntPlusBikePowerSettingsButton extends StatelessWidget {
       context: context,
       content: AntPlusBikePowerSettingsWidget(
         crankLengthCallback: _crankLengthCallback,
-        is8hertzCallback: _is8hertzCallback,
       ),
     ),
     icon: _icon,

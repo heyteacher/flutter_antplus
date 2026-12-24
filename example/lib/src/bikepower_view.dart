@@ -25,6 +25,13 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
   int? _balance;
   AntplusPedalSmoothnessData? _pedalSmoothnessData;
   AntplusTorqueEffectivenessData? _torqueEffectivenessData;
+  AntplusRiderPosition? _riderPosition;
+  AntplusForceAngleData? _rightForceAngleData;
+  AntplusForceAngleData? _leftForceAngleData;
+  AntplusPCOData? _pcoData;
+  int? _torqueBarycenterAngleData;
+  AntplusAdvancedCapabilitiesData? _advancedCapabilitiesData;
+
   StreamSubscription<int>? _onPowerDataStreamSubscription;
   StreamSubscription<int>? _onCadenceDataStreamSubscription;
   StreamSubscription<int>? _onBalanceDataStreamSubscription;
@@ -32,6 +39,18 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
   _onPedalSmoothnessDataStreamSubscription;
   StreamSubscription<AntplusTorqueEffectivenessData>?
   _onTorqueEffectivenessDataStreamSubscription;
+  StreamSubscription<AntplusRiderPosition>?
+  _onRiderPositionDataStreamSubscription;
+  StreamSubscription<AntplusForceAngleData>?
+  _onRightForceAngleDataStreamSubscription;
+  StreamSubscription<AntplusForceAngleData>?
+  _onLeftForceAngleDataStreamSubscription;
+  StreamSubscription<AntplusPCOData>? _onPCODataStreamSubscription;
+  StreamSubscription<int>? _onTorqueBarycenterAngleDataStreamSubscription;
+  StreamSubscription<AntplusAdvancedCapabilitiesData>?
+  _onAdvancedCapabilitiesDataStreamSubscription;
+  StreamSubscription<AntplusDeviceState>?
+  _onDeviceStateChangeStreamSubscription;
 
   @override
   AntplusDeviceViewModel get deviceViewModel =>
@@ -44,6 +63,13 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
     unawaited(_onBalanceDataStreamSubscription?.cancel());
     unawaited(_onPedalSmoothnessDataStreamSubscription?.cancel());
     unawaited(_onTorqueEffectivenessDataStreamSubscription?.cancel());
+    unawaited(_onRightForceAngleDataStreamSubscription?.cancel());
+    unawaited(_onLeftForceAngleDataStreamSubscription?.cancel());
+    unawaited(_onPCODataStreamSubscription?.cancel());
+    unawaited(_onRiderPositionDataStreamSubscription?.cancel());
+    unawaited(_onTorqueBarycenterAngleDataStreamSubscription?.cancel());
+    unawaited(_onAdvancedCapabilitiesDataStreamSubscription?.cancel());
+    unawaited(_onDeviceStateChangeStreamSubscription?.cancel());
     super.dispose();
   }
 
@@ -70,6 +96,53 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
         .instance
         .onTorqueEffectivenessDataStream
         .listen((event) => setState(() => _torqueEffectivenessData = event));
+    _onRightForceAngleDataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onRightForceAngleDataStream
+        .listen((event) => setState(() => _rightForceAngleData = event));
+    _onLeftForceAngleDataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onLeftForceAngleDataStream
+        .listen((event) => setState(() => _leftForceAngleData = event));
+    _onPCODataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onPCODataStream
+        .listen((event) => setState(() => _pcoData = event));
+    _onRiderPositionDataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onRiderPositionDataStream
+        .listen((event) => setState(() => _riderPosition = event));
+    _onTorqueBarycenterAngleDataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onTorqueBarycenterAngleDataStream
+        .listen((event) => setState(() => _torqueBarycenterAngleData = event));
+    _onAdvancedCapabilitiesDataStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onAdvancedCapabilitiesDataStream
+        .listen((event) => setState(() => _advancedCapabilitiesData = event));
+    _onDeviceStateChangeStreamSubscription = AntplusBikepowerViewModel
+        .instance
+        .onDeviceStateChangeStream
+        .distinct()
+        .listen(
+          (event) => event == AntplusDeviceState.tracking
+              ? AntplusBikepowerViewModel.instance.setAdvancedCapabilities(
+                  enable8Hertz: true,
+                  enablePowerPhase: true,
+                  enablePCO: true,
+                  enableRiderPosition: true,
+                  enableTorqueBarycenter: true,
+                )
+              : null,
+        );
+  }
+
+  @override
+  Future<void> deviceConnect(int deviceNumber) async {
+    await AntplusBikepowerViewModel.instance.connect(
+      deviceNumber,
+      powerChannelPeriod: AntplusPowerChannelPeriod.period8Hertz,
+    );
   }
 
   @override
@@ -79,6 +152,11 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
     _cadence = null;
     _pedalSmoothnessData = null;
     _torqueEffectivenessData = null;
+    _rightForceAngleData = null;
+    _leftForceAngleData = null;
+    _pcoData = null;
+    _riderPosition = null;
+    _torqueBarycenterAngleData = null;
     await super.disconnect();
   }
 
@@ -91,8 +169,6 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
             'crank length (mm) '
             '${FormatterHelper.doubleFormat(crankLengthInMm)}',
       ),
-      is8hertzCallback: ({required enable}) async =>
-          showSnackBar(context: context, message: '8 Hertz enabled? $enable'),
     ),
   ];
 
@@ -101,30 +177,57 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
     tableRow('Power', _watt, unit: 'w'),
     tableRow('Balance', _balance, unit: '%'),
     tableRow('Cadence', _cadence, unit: 'rpm'),
+    // pedal smoothness
+    if (_pedalSmoothnessData?.isCombinedPedalSmoothness ?? false)
+      tableRow(
+        'Combined Pedal Smoothness',
+        _pedalSmoothnessData?.combinedPedalSmoothness,
+        unit: '%',
+      )
+    else
+      tableRow(
+        'Pedal Smoothness',
+        'L ${_pedalSmoothnessData?.leftPedalSmoothness ?? '-'}% '
+            'R ${_pedalSmoothnessData?.rightPedalSmoothness ?? '-'}%',
+      ),
     tableRow(
-      'Separate Pedal Smoothness Support',
-      _pedalSmoothnessData?.separatePedalSmoothnessSupport,
-    ),
-    tableRow(
-      'Left Or Combined Pedal Smoothness',
-      _pedalSmoothnessData?.leftOrCombinedPedalSmoothness,
-      unit: '%',
-    ),
-    tableRow(
-      'Right Pedal Smoothness',
-      _pedalSmoothnessData?.rightPedalSmoothness,
-      unit: '%',
-    ),
-    tableRow(
-      'Left Torque Effectiveness',
-      _torqueEffectivenessData?.leftTorqueEffectiveness,
-      unit: '%',
-    ),
-    tableRow(
-      'Right Torque Effectiveness',
-      _torqueEffectivenessData?.rightTorqueEffectiveness,
-      unit: '%',
+      'Torque Effectiveness',
+      'L ${_torqueEffectivenessData?.leftTorqueEffectiveness ?? '-'}% '
+          'R ${_torqueEffectivenessData?.rightTorqueEffectiveness ?? '-'}%',
     ),
     tableRow('Battery Status', batteryStatus?.name),
+    tableRow(
+      'Right Force Angle',
+      'Start ${_rightForceAngleData?.startAngle ?? '-'}° '
+          'End ${_rightForceAngleData?.endAngle ?? '-'}°\n'
+          'Peak Start ${_rightForceAngleData?.startPeakAngle ?? '-'}° '
+          'End ${_rightForceAngleData?.endPeakAngle ?? '-'}°',
+      enabled: _advancedCapabilitiesData?.powerPhaseEnabled,
+    ),
+    tableRow(
+      'Left Force Angle',
+      'Start ${_leftForceAngleData?.startAngle ?? '-'}° '
+          'End ${_leftForceAngleData?.endAngle ?? '-'}°\n'
+          'Peak Start ${_leftForceAngleData?.startPeakAngle ?? '-'}° '
+          'End ${_leftForceAngleData?.endPeakAngle ?? '-'}°',
+      enabled: _advancedCapabilitiesData?.powerPhaseEnabled,
+    ),
+    tableRow(
+      'PCO',
+      'L ${_pcoData?.leftPCO ?? '-'} mm '
+          'R ${_pcoData?.rightPCO ?? '-'} mm',
+      enabled: _advancedCapabilitiesData?.pcoEnabled,
+    ),
+    tableRow(
+      'Rider Position',
+      _riderPosition?.name,
+      enabled: _advancedCapabilitiesData?.riderPositionEnabled,
+    ),
+    tableRow(
+      'Torque Barycenter Angle',
+      _torqueBarycenterAngleData,
+      unit: '°',
+      enabled: _advancedCapabilitiesData?.torqueBarycenterEnabled,
+    ),
   ];
 }

@@ -7,13 +7,12 @@ import 'package:pigeon/pigeon.dart';
 @ConfigurePigeon(
   PigeonOptions(
     // dart
-    dartOut: 'lib/src/pigeons/device_event_channel.g.dart',
+    dartOut: 'lib/src/pigeons/device.g.dart',
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'device',
     // kotkin
-    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/device/pigeons/DeviceEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/device/pigeons/Device.g.kt',
     kotlinOptions: KotlinOptions(
-      includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.device.pigeons',
     ),
   ),
@@ -40,9 +39,9 @@ enum AntplusBatteryStatus {
   unrecognized,
 }
 
-@EventChannelApi()
-abstract class EventChannelMethods {
-  AntplusDevice onScanResult();
-  AntplusDeviceState onDeviceStateChange();
-  AntplusBatteryStatus onBatteryStatusData();
+@HostApi()
+abstract class DeviceHostApi {
+  Stream<AntplusDevice> onScanResult();
+  Stream<AntplusDeviceState> onDeviceStateChange();
+  Stream<AntplusBatteryStatus> onBatteryStatusData();
 }

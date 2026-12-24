@@ -10,8 +10,7 @@ import 'package:pigeon/pigeon.dart';
     kotlinOptions: KotlinOptions(
       package: 'me.heyteacher.flutter_antplus.heartrate.pigeons',
     ),
-    kotlinOut:
-        'android/src/main/kotlin/me/heyteacher/flutter_antplus/heartrate/pigeons/HeartratePigeon.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/heartrate/pigeons/HeartratePigeon.g.kt',
   ),
 )
 @HostApi()
@@ -20,4 +19,5 @@ abstract class HeartrateHostApi {
   void stopScan();
   void connect(int deviceNumber);
   void disconnect();
+  Stream<int> onHeartRateData();
 }

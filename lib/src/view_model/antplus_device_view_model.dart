@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_antplus/src/pigeons/device_event_channel.g.dart';
+import 'package:flutter_antplus/src/pigeons/device.g.dart';
 
 /// An abstract interface representing a common view model for managing
 /// ANT+ devices.
@@ -20,8 +20,7 @@ abstract class AntplusDeviceViewModel {
   Stream<AntplusDeviceState> get onDeviceStateChangeStream;
 
   /// A stream of the battery status of the bike power sensor.
-  Stream<AntplusBatteryStatus> get onBatteryStatusDataStream =>
-      onBatteryStatusData();
+  Stream<AntplusBatteryStatus> get onBatteryStatusDataStream;
 
   /// Initiates a scan for nearby ANT+ devices of the matching device type.
   Future<void> startScan();

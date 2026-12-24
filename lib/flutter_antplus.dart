@@ -3,19 +3,22 @@
 library;
 
 export 'src/l10n/flutter_antplus.dart' show FlutterAntPlusLocalizations;
-export 'src/pigeons/bikepower_event_channel.g.dart'
+export 'src/pigeons/bikepower.g.dart'
     show
         AntplusAdvancedCapabilitiesData,
+        AntplusForceAngleData,
+        AntplusPCOData,
         AntplusPedalSmoothnessData,
+        AntplusPowerChannelPeriod,
+        AntplusRiderPosition,
         AntplusTorqueEffectivenessData;
-export 'src/pigeons/device_event_channel.g.dart'
+export 'src/pigeons/device.g.dart'
     show
         AntplusBatteryStatus,
         AntplusDevice,
         AntplusDeviceState,
         AntplusDeviceType;
-export 'src/pigeons/usb_adapter_event_channel.g.dart'
-    show AntplusUsbAdapterState;
+export 'src/pigeons/usb_adapter.g.dart' show AntplusUsbAdapterState;
 export 'src/view/ant_plus_bike_power_settings_button.dart';
 export 'src/view/antplus_bikepower_settings.dart';
 export 'src/view_model/antplus_bikepower_view_model.dart'

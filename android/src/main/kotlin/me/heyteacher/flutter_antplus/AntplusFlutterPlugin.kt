@@ -6,12 +6,12 @@ import android.util.Log
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import me.heyteacher.flutter_antplus.bikepower.BikePowerHostApiImpl
 import me.heyteacher.flutter_antplus.cadence.CadenceHostApiImpl
-import me.heyteacher.flutter_antplus.usb_adapter.OnUsbAdapterStateChangeStreamHandlerImpl
 import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 import me.heyteacher.flutter_antplus.heartrate.HeartrateHostApiImpl
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
-import me.heyteacher.flutter_antplus.logging.pigeons.OnLogDataStreamHandler
-import me.heyteacher.flutter_antplus.usb_adapter.pigeons.OnUsbAdapterStateChangeStreamHandler
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
+import me.heyteacher.flutter_antplus.logging.pigeons.LoggingHostApi
+import me.heyteacher.flutter_antplus.usb_adapter.UsbAdapterHostApiImpl
+import me.heyteacher.flutter_antplus.usb_adapter.pigeons.UsbAdapterHostApi
 
 /**
  * The main Android plugin implementation for the ANT+ Flutter plugin.
@@ -20,9 +20,9 @@ import me.heyteacher.flutter_antplus.usb_adapter.pigeons.OnUsbAdapterStateChange
  * for Heart Rate, Bike Power, and Cadence sensors, and manages the shared native log listeners.
  */
 class AntplusFlutterPlugin : FlutterPlugin {
-    private var onLogDataStreamHandler: OnLogDataStreamHandlerImpl = OnLogDataStreamHandlerImpl()
-    private var onAdapterStateChangeStreamHandler: OnUsbAdapterStateChangeStreamHandlerImpl =
-        OnUsbAdapterStateChangeStreamHandlerImpl()
+    private val _loggingHostApi: LoggingHostApiImpl = LoggingHostApiImpl()
+    private var _usbAdapterHostApi: UsbAdapterHostApiImpl =
+        UsbAdapterHostApiImpl()
     private lateinit var heartrateHostApiImpl: HeartrateHostApiImpl
     private lateinit var bikepowerHostApiImpl: BikePowerHostApiImpl
     private lateinit var cadenceHostApiImpl: CadenceHostApiImpl
@@ -34,38 +34,38 @@ class AntplusFlutterPlugin : FlutterPlugin {
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
 
         try {// register listeners
-            OnLogDataStreamHandler.register(
+            LoggingHostApi.setUp(
                 flutterPluginBinding.binaryMessenger,
-                onLogDataStreamHandler
+                _loggingHostApi
             )
-            OnUsbAdapterStateChangeStreamHandler.register(
+            UsbAdapterHostApi.setUp(
                 flutterPluginBinding.binaryMessenger,
-                onAdapterStateChangeStreamHandler
+                _usbAdapterHostApi
             )
 
             // instantiate host api implementation
             heartrateHostApiImpl = HeartrateHostApiImpl(
                 flutterPluginBinding.binaryMessenger,
                 flutterPluginBinding.applicationContext,
-                onLogDataStreamHandler,
-                onAdapterStateChangeStreamHandler
+                _loggingHostApi,
+                _usbAdapterHostApi
             )
             bikepowerHostApiImpl = BikePowerHostApiImpl(
                 flutterPluginBinding.binaryMessenger,
                 flutterPluginBinding.applicationContext,
-                onLogDataStreamHandler,
-                onAdapterStateChangeStreamHandler
+                _loggingHostApi,
+                _usbAdapterHostApi
             )
             cadenceHostApiImpl = CadenceHostApiImpl(
                 flutterPluginBinding.binaryMessenger,
                 flutterPluginBinding.applicationContext,
-                onLogDataStreamHandler,
-                onAdapterStateChangeStreamHandler
+                _loggingHostApi,
+                _usbAdapterHostApi
             )
             // initialize usb device manager listeners
             UsbAntplusAdapterManager.getInstance().initializeListeners(
-                onLogDataStreamHandler,
-                onAdapterStateChangeStreamHandler
+                _loggingHostApi,
+                _usbAdapterHostApi
             )
         } catch (t: Throwable) {
             Log.e("AntplusFlutterPlugin", "(onAttachedToEngine): error", t)
@@ -78,8 +78,6 @@ class AntplusFlutterPlugin : FlutterPlugin {
      * when the Flutter engine detaches from the Android application.
      */
     override fun onDetachedFromEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        onLogDataStreamHandler.onEventsDone()
-        onAdapterStateChangeStreamHandler.onEventsDone()
         UsbAntplusAdapterManager.getInstance().close()
         heartrateHostApiImpl.close()
         bikepowerHostApiImpl.close()

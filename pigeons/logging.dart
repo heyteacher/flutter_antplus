@@ -7,13 +7,12 @@ import 'package:pigeon/pigeon.dart';
 @ConfigurePigeon(
   PigeonOptions(
     // dart
-    dartOut: 'lib/src/pigeons/logging_event_channel.g.dart',
+    dartOut: 'lib/src/pigeons/logging.g.dart',
     dartOptions: DartOptions(ignoreLints: false),
     dartPackageName: 'logging',
     // kotkin
-    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/logging/pigeons/LoggingEventChannel.g.kt',
+    kotlinOut: 'android/src/main/kotlin/me/heyteacher/flutter_antplus/logging/pigeons/Logging.g.kt',
     kotlinOptions: KotlinOptions(
-      includeErrorClass: false,
       package: 'me.heyteacher.flutter_antplus.logging.pigeons',
     ),
   ),
@@ -27,9 +26,7 @@ class AntplusLogData {
   final String message;
 }
 
-@EventChannelApi()
-//
-// ignore: one_member_abstracts
-abstract class EventChannelMethods {
-  AntplusLogData onLogData();
+@HostApi()
+abstract class LoggingHostApi {
+  Stream<AntplusLogData> onLogData();
 }

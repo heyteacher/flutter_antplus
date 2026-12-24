@@ -10,19 +10,21 @@ import be.glever.antplus.common.datapage.registry.AbstractDataPageRegistry
 import be.glever.antplus.speedcadence.CadenceChannel
 import be.glever.antplus.speedcadence.datapage.AbstractSpeedCadenceDataPage
 import be.glever.antplus.speedcadence.datapage.SpeedAndCadenceDataPageRegistry
-import be.glever.antplus.speedcadence.datapage.background.SpeedCadenceDataPage2ManufacturerInformation
-import be.glever.antplus.speedcadence.datapage.background.SpeedCadenceDataPage4BatteryStatus
-import be.glever.antplus.speedcadence.datapage.main.SpeedCadenceDataPage0Default
+import be.glever.antplus.speedcadence.datapage.background.SpeedCadenceDataPage02ManufacturerInformation
+import be.glever.antplus.speedcadence.datapage.background.SpeedCadenceDataPage04BatteryStatus
+import be.glever.antplus.speedcadence.datapage.main.SpeedCadenceDataPage00Default
 import io.flutter.plugin.common.BinaryMessenger
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.cadence.pigeons.CadenceHostApi
-import me.heyteacher.flutter_antplus.cadence.pigeons.OnCadenceDataStreamHandler
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDevice
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDeviceType
-import me.heyteacher.flutter_antplus.logging.OnLogDataStreamHandlerImpl
+import me.heyteacher.flutter_antplus.logging.LoggingHostApiImpl
 import me.heyteacher.flutter_antplus.logging.pigeons.AntplusLogLevel
-import me.heyteacher.flutter_antplus.usb_adapter.OnUsbAdapterStateChangeStreamHandlerImpl
+import me.heyteacher.flutter_antplus.usb_adapter.UsbAdapterHostApiImpl
 import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 
 /**
@@ -41,31 +43,33 @@ import me.heyteacher.flutter_antplus.usb_adapter.UsbAntplusAdapterManager
 class CadenceHostApiImpl(
     binaryMessenger: BinaryMessenger,
     context: Context,
-    onLogDataStreamHandler: OnLogDataStreamHandlerImpl,
-    onUsbAdapterStateChangeHandler: OnUsbAdapterStateChangeStreamHandlerImpl
+    loggingHostApi: LoggingHostApiImpl,
+    usbAdapterHostApi: UsbAdapterHostApiImpl
 ) : AbstractHostApi(
     binaryMessenger,
     context,
-    onLogDataStreamHandler,
-    onUsbAdapterStateChangeHandler
+    loggingHostApi,
+    usbAdapterHostApi
 ), CadenceHostApi {
 
     companion object {
         private val _TAG: String = CadenceHostApiImpl::class.java.simpleName
     }
+    private val _cadenceFlow = MutableSharedFlow<Long>(replay = 0)
+
     private val _speedAndCadenceDataPageRegistry: SpeedAndCadenceDataPageRegistry =
         SpeedAndCadenceDataPageRegistry()
-    private var _onCadenceDataStreamHandler: OnCadenceDataStreamHandlerImpl =
-        OnCadenceDataStreamHandlerImpl()
     private var _prevRevCount = 0
     private var _prevEventTime = 0L
     private var _cycles = 0
 
     init {
         CadenceHostApi.setUp(binaryMessenger, this)
-        OnCadenceDataStreamHandler.register(binaryMessenger, _onCadenceDataStreamHandler)
     }
 
+    override fun onCadenceData(): Flow<Long> {
+        return _cadenceFlow
+    }
     override fun deviceType(): AntplusDeviceType { return AntplusDeviceType.CADENCE }
 
     override fun dataRegistry(): AbstractDataPageRegistry { return _speedAndCadenceDataPageRegistry }
@@ -78,7 +82,7 @@ class CadenceHostApiImpl(
     }
 
     override fun handleScanDataPage(dataPage: AbstractAntPlusDataPage) {
-        if (dataPage is SpeedCadenceDataPage2ManufacturerInformation) {
+        if (dataPage is SpeedCadenceDataPage02ManufacturerInformation) {
             Handler(Looper.getMainLooper()).post {
                 log(
                     _TAG,
@@ -86,27 +90,27 @@ class CadenceHostApiImpl(
                     "(handleScanDataPage): found device ${dataPage.deviceNumber} " +
                             "(${dataPage.deviceNumberAsString})"
                 )
-                onScanResultStreamHandler.add(
-                    AntplusDevice(
-                        dataPage.deviceNumber,
-                        dataPage.deviceNumberAsString,
-                        deviceType()
+                scope.launch {
+                    scanResultFlow.emit(
+                        AntplusDevice(
+                            dataPage.deviceNumber,
+                            dataPage.deviceNumberAsString,
+                            deviceType()
+                        )
                     )
-                )
+                }
             }
         }
     }
 
     override fun handleConnectedDataPage(dataPage: AbstractAntPlusDataPage) {
         when(dataPage) {
-            is SpeedCadenceDataPage0Default -> {
-                Handler(Looper.getMainLooper()).post {
-                    _onCadenceDataStreamHandler.add(calcCadence(dataPage))
+            is SpeedCadenceDataPage00Default -> {
+                scope.launch { _cadenceFlow.emit(calcCadence(dataPage))
                 }
             }
-            is SpeedCadenceDataPage4BatteryStatus -> {
-                Handler(Looper.getMainLooper()).post {
-                    onBatteryStatusDataStreamHandler.add(
+            is SpeedCadenceDataPage04BatteryStatus -> {
+                scope.launch { batteryStatusFlow.emit(
                         AntplusBatteryStatus.ofRaw(dataPage.batteryVoltageDescription.value)
                             ?: AntplusBatteryStatus.INVALID
                     )
@@ -141,11 +145,5 @@ class CadenceHostApiImpl(
         _prevRevCount = currRevCount
         _prevEventTime = currEventTime
         return cadence
-    }
-
-    override fun close() {
-        super.close()
-        // closes heartrate listener
-        _onCadenceDataStreamHandler.onEventsDone()
     }
 }
