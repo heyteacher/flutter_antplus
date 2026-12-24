@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -34,7 +34,6 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-
 class _PigeonStreamSubscriptionHandler {
   _PigeonStreamSubscriptionHandler({
     required this.onData,
@@ -55,8 +54,8 @@ class _PigeonChannelStreamRouter {
   static const int _doneFrameKind = 2;
 
   static int _nextSubscriptionId = 0;
-  static final Map<(BinaryMessenger, String), _PigeonChannelStreamRouter> _routers =
-      <(BinaryMessenger, String), _PigeonChannelStreamRouter>{};
+  static final Map<(BinaryMessenger, String), _PigeonChannelStreamRouter>
+  _routers = <(BinaryMessenger, String), _PigeonChannelStreamRouter>{};
 
   final BasicMessageChannel<Object?> channel;
   final Map<int, _PigeonStreamSubscriptionHandler> _subscriptions =
@@ -99,7 +98,9 @@ class _PigeonChannelStreamRouter {
     (BinaryMessenger, String) key,
     int subscriptionId,
   ) {
-    final _PigeonStreamSubscriptionHandler? handler = _subscriptions.remove(subscriptionId);
+    final _PigeonStreamSubscriptionHandler? handler = _subscriptions.remove(
+      subscriptionId,
+    );
     if (_subscriptions.isEmpty) {
       _routers.remove(key);
       channel.setMessageHandler(null);
@@ -114,18 +115,15 @@ class _PigeonChannelStreamRouter {
       final int kind = frame[1]! as int;
       switch (kind) {
         case _dataFrameKind:
-          final _PigeonStreamSubscriptionHandler? handler = _subscriptions[subscriptionId];
+          final _PigeonStreamSubscriptionHandler? handler =
+              _subscriptions[subscriptionId];
           handler?.onData(frame[2]);
         case _errorFrameKind:
           final _PigeonStreamSubscriptionHandler? handler = _removeSubscription(
             key,
             subscriptionId,
           );
-          handler?.onError(
-            frame[2]! as String,
-            frame[3] as String?,
-            frame[4],
-          );
+          handler?.onError(frame[2]! as String, frame[3] as String?, frame[4]);
         case _doneFrameKind:
           final _PigeonStreamSubscriptionHandler? handler = _removeSubscription(
             key,
@@ -146,11 +144,12 @@ Stream<T> _pigeonChannelStream<T>({
   required T Function(Object? event) decodeEvent,
 }) {
   final String eventsChannelName = '$controlChannelName.events';
-  final BasicMessageChannel<Object?> controlChannel = BasicMessageChannel<Object?>(
-    controlChannelName,
-    codec,
-    binaryMessenger: binaryMessenger,
-  );
+  final BasicMessageChannel<Object?> controlChannel =
+      BasicMessageChannel<Object?>(
+        controlChannelName,
+        codec,
+        binaryMessenger: binaryMessenger,
+      );
   late final StreamController<T> controller;
   int? subscriptionId;
   bool terminatedFromHost = false;
@@ -177,7 +176,11 @@ Stream<T> _pigeonChannelStream<T>({
               terminatedFromHost = true;
               if (!controller.isClosed) {
                 controller.addError(
-                  PlatformException(code: code, message: message, details: details),
+                  PlatformException(
+                    code: code,
+                    message: message,
+                    details: details,
+                  ),
                 );
                 unawaited(controller.close());
               }
@@ -192,16 +195,19 @@ Stream<T> _pigeonChannelStream<T>({
         );
         id = registeredId;
         subscriptionId = registeredId;
-        final List<Object?>? replyList =
-            await controlChannel.send(<Object?>['listen', registeredId, ...arguments])
-                as List<Object?>?;
+        final List<Object?>? replyList = await controlChannel.send(<Object?>[
+          'listen',
+          registeredId,
+          ...arguments,
+        ]) as List<Object?>?;
         _extractReplyValueOrThrow(
           replyList,
           controlChannelName,
           isNullValid: true,
         );
       } catch (e, st) {
-        final bool wasActive = id == null ||
+        final bool wasActive =
+            id == null ||
             _PigeonChannelStreamRouter.unregister(
               eventsChannelName: eventsChannelName,
               binaryMessenger: controlChannel.binaryMessenger,
@@ -251,8 +257,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -301,17 +308,13 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
-enum AntplusPowerChannelPeriod {
-  period4Hertz,
-  period8Hertz;
-}
+enum AntplusPowerChannelPeriod { period4Hertz, period8Hertz }
 
 enum AntplusRiderPosition {
   seated,
   transitionToSeated,
   standing,
-  transitionToStranding;
+  transitionToStranding,
 }
 
 class AntplusPedalSmoothnessData {
@@ -340,7 +343,8 @@ class AntplusPedalSmoothnessData {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusPedalSmoothnessData decode(Object result) {
     result as List<Object?>;
@@ -355,13 +359,20 @@ class AntplusPedalSmoothnessData {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AntplusPedalSmoothnessData || other.runtimeType != runtimeType) {
+    if (other is! AntplusPedalSmoothnessData ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(isCombinedPedalSmoothness, other.isCombinedPedalSmoothness) && _deepEquals(leftPedalSmoothness, other.leftPedalSmoothness) && _deepEquals(rightPedalSmoothness, other.rightPedalSmoothness) && _deepEquals(combinedPedalSmoothness, other.combinedPedalSmoothness);
+    return _deepEquals(
+          isCombinedPedalSmoothness,
+          other.isCombinedPedalSmoothness,
+        ) &&
+        _deepEquals(leftPedalSmoothness, other.leftPedalSmoothness) &&
+        _deepEquals(rightPedalSmoothness, other.rightPedalSmoothness) &&
+        _deepEquals(combinedPedalSmoothness, other.combinedPedalSmoothness);
   }
 
   @override
@@ -385,14 +396,12 @@ class AntplusTorqueEffectivenessData {
   int rightTorqueEffectiveness;
 
   List<Object?> _toList() {
-    return <Object?>[
-      leftTorqueEffectiveness,
-      rightTorqueEffectiveness,
-    ];
+    return <Object?>[leftTorqueEffectiveness, rightTorqueEffectiveness];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusTorqueEffectivenessData decode(Object result) {
     result as List<Object?>;
@@ -405,13 +414,18 @@ class AntplusTorqueEffectivenessData {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AntplusTorqueEffectivenessData || other.runtimeType != runtimeType) {
+    if (other is! AntplusTorqueEffectivenessData ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(leftTorqueEffectiveness, other.leftTorqueEffectiveness) && _deepEquals(rightTorqueEffectiveness, other.rightTorqueEffectiveness);
+    return _deepEquals(
+          leftTorqueEffectiveness,
+          other.leftTorqueEffectiveness,
+        ) &&
+        _deepEquals(rightTorqueEffectiveness, other.rightTorqueEffectiveness);
   }
 
   @override
@@ -482,7 +496,8 @@ class AntplusAdvancedCapabilitiesData {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusAdvancedCapabilitiesData decode(Object result) {
     result as List<Object?>;
@@ -505,13 +520,28 @@ class AntplusAdvancedCapabilitiesData {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! AntplusAdvancedCapabilitiesData || other.runtimeType != runtimeType) {
+    if (other is! AntplusAdvancedCapabilitiesData ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(is4HertzSupported, other.is4HertzSupported) && _deepEquals(is4HertzEnabled, other.is4HertzEnabled) && _deepEquals(is8HertzSupported, other.is8HertzSupported) && _deepEquals(is8HertzEnabled, other.is8HertzEnabled) && _deepEquals(powerPhaseSupported, other.powerPhaseSupported) && _deepEquals(powerPhaseEnabled, other.powerPhaseEnabled) && _deepEquals(pcoSupported, other.pcoSupported) && _deepEquals(pcoEnabled, other.pcoEnabled) && _deepEquals(riderPositionSupported, other.riderPositionSupported) && _deepEquals(riderPositionEnabled, other.riderPositionEnabled) && _deepEquals(torqueBarycenterSupported, other.torqueBarycenterSupported) && _deepEquals(torqueBarycenterEnabled, other.torqueBarycenterEnabled);
+    return _deepEquals(is4HertzSupported, other.is4HertzSupported) &&
+        _deepEquals(is4HertzEnabled, other.is4HertzEnabled) &&
+        _deepEquals(is8HertzSupported, other.is8HertzSupported) &&
+        _deepEquals(is8HertzEnabled, other.is8HertzEnabled) &&
+        _deepEquals(powerPhaseSupported, other.powerPhaseSupported) &&
+        _deepEquals(powerPhaseEnabled, other.powerPhaseEnabled) &&
+        _deepEquals(pcoSupported, other.pcoSupported) &&
+        _deepEquals(pcoEnabled, other.pcoEnabled) &&
+        _deepEquals(riderPositionSupported, other.riderPositionSupported) &&
+        _deepEquals(riderPositionEnabled, other.riderPositionEnabled) &&
+        _deepEquals(
+          torqueBarycenterSupported,
+          other.torqueBarycenterSupported,
+        ) &&
+        _deepEquals(torqueBarycenterEnabled, other.torqueBarycenterEnabled);
   }
 
   @override
@@ -538,15 +568,12 @@ class AntplusPCOData {
   int cadence;
 
   List<Object?> _toList() {
-    return <Object?>[
-      rightPCO,
-      leftPCO,
-      cadence,
-    ];
+    return <Object?>[rightPCO, leftPCO, cadence];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusPCOData decode(Object result) {
     result as List<Object?>;
@@ -566,7 +593,9 @@ class AntplusPCOData {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(rightPCO, other.rightPCO) && _deepEquals(leftPCO, other.leftPCO) && _deepEquals(cadence, other.cadence);
+    return _deepEquals(rightPCO, other.rightPCO) &&
+        _deepEquals(leftPCO, other.leftPCO) &&
+        _deepEquals(cadence, other.cadence);
   }
 
   @override
@@ -609,7 +638,8 @@ class AntplusForceAngleData {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusForceAngleData decode(Object result) {
     result as List<Object?>;
@@ -631,7 +661,11 @@ class AntplusForceAngleData {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(startAngle, other.startAngle) && _deepEquals(endAngle, other.endAngle) && _deepEquals(startPeakAngle, other.startPeakAngle) && _deepEquals(endPeakAngle, other.endPeakAngle) && _deepEquals(averageTorque, other.averageTorque);
+    return _deepEquals(startAngle, other.startAngle) &&
+        _deepEquals(endAngle, other.endAngle) &&
+        _deepEquals(startPeakAngle, other.startPeakAngle) &&
+        _deepEquals(endPeakAngle, other.endPeakAngle) &&
+        _deepEquals(averageTorque, other.averageTorque);
   }
 
   @override
@@ -644,7 +678,6 @@ class AntplusForceAngleData {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -652,25 +685,25 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is AntplusPowerChannelPeriod) {
+    } else if (value is AntplusPowerChannelPeriod) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is AntplusRiderPosition) {
+    } else if (value is AntplusRiderPosition) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is AntplusPedalSmoothnessData) {
+    } else if (value is AntplusPedalSmoothnessData) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    }    else if (value is AntplusTorqueEffectivenessData) {
+    } else if (value is AntplusTorqueEffectivenessData) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    }    else if (value is AntplusAdvancedCapabilitiesData) {
+    } else if (value is AntplusAdvancedCapabilitiesData) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is AntplusPCOData) {
+    } else if (value is AntplusPCOData) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is AntplusForceAngleData) {
+    } else if (value is AntplusForceAngleData) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else {
@@ -708,20 +741,21 @@ class BikepowerHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   BikepowerHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<void> startScan() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.startScan$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.startScan$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -730,15 +764,15 @@ class BikepowerHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> stopScan() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.stopScan$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.stopScan$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -747,32 +781,38 @@ class BikepowerHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
-  Future<void> connect(int deviceNumber, {AntplusPowerChannelPeriod powerChannelPeriod = AntplusPowerChannelPeriod.period4Hertz}) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.connect$pigeonVar_messageChannelSuffix';
+  Future<void> connect(
+    int deviceNumber, {
+    AntplusPowerChannelPeriod powerChannelPeriod =
+        AntplusPowerChannelPeriod.period4Hertz,
+  }) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.connect$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[deviceNumber, powerChannelPeriod]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[deviceNumber, powerChannelPeriod],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> disconnect() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.disconnect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.disconnect$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -781,15 +821,15 @@ class BikepowerHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> requestCrankLengthInMm() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.requestCrankLengthInMm$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.requestCrankLengthInMm$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -798,32 +838,34 @@ class BikepowerHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> setCrankLengthInMm({required double crankLengthInMm}) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.setCrankLengthInMm$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.setCrankLengthInMm$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[crankLengthInMm]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[crankLengthInMm],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> requestAdvancedCapabilities() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.requestAdvancedCapabilities$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.requestAdvancedCapabilities$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -832,32 +874,46 @@ class BikepowerHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
-  Future<void> setAdvancedCapabilities({bool? enable8Hertz, bool? enablePowerPhase, bool? enablePCO, bool? enableRiderPosition, bool? enableTorqueBarycenter, }) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.setAdvancedCapabilities$pigeonVar_messageChannelSuffix';
+  Future<void> setAdvancedCapabilities({
+    bool? enable8Hertz,
+    bool? enablePowerPhase,
+    bool? enablePCO,
+    bool? enableRiderPosition,
+    bool? enableTorqueBarycenter,
+  }) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.setAdvancedCapabilities$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enable8Hertz, enablePowerPhase, enablePCO, enableRiderPosition, enableTorqueBarycenter]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[
+        enable8Hertz,
+        enablePowerPhase,
+        enablePCO,
+        enableRiderPosition,
+        enableTorqueBarycenter,
+      ],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Stream<int> onPowerData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPowerData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPowerData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<int>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
@@ -868,7 +924,8 @@ class BikepowerHostApi {
   }
 
   Stream<int> onCadenceData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onCadenceData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onCadenceData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<int>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
@@ -879,7 +936,8 @@ class BikepowerHostApi {
   }
 
   Stream<int> onBalanceData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onBalanceData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onBalanceData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<int>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
@@ -890,29 +948,34 @@ class BikepowerHostApi {
   }
 
   Stream<AntplusPedalSmoothnessData> onPedalSmoothnessData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPedalSmoothnessData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPedalSmoothnessData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusPedalSmoothnessData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusPedalSmoothnessData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusPedalSmoothnessData,
     );
   }
 
   Stream<AntplusTorqueEffectivenessData> onTorqueEffectivenessData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onTorqueEffectivenessData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onTorqueEffectivenessData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusTorqueEffectivenessData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusTorqueEffectivenessData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusTorqueEffectivenessData,
     );
   }
 
   Stream<double> onCrankLengthInMm() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onCrankLengthInMm$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onCrankLengthInMm$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<double>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
@@ -923,62 +986,73 @@ class BikepowerHostApi {
   }
 
   Stream<AntplusAdvancedCapabilitiesData> onAdvancedCapabilitiesData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onAdvancedCapabilitiesData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onAdvancedCapabilitiesData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusAdvancedCapabilitiesData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusAdvancedCapabilitiesData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusAdvancedCapabilitiesData,
     );
   }
 
   Stream<AntplusForceAngleData> onRightForceAngleData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onRightForceAngleData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onRightForceAngleData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusForceAngleData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusForceAngleData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusForceAngleData,
     );
   }
 
   Stream<AntplusForceAngleData> onLeftForceAngleData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onLeftForceAngleData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onLeftForceAngleData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusForceAngleData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusForceAngleData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusForceAngleData,
     );
   }
 
   Stream<AntplusPCOData> onPCOData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPCOData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onPCOData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusPCOData>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusPCOData,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusPCOData,
     );
   }
 
   Stream<AntplusRiderPosition> onRiderPositionData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onRiderPositionData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onRiderPositionData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusRiderPosition>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusRiderPosition,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusRiderPosition,
     );
   }
 
   Stream<int> onTorqueBarycenterAngleData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.bikepower.BikepowerHostApi.onTorqueBarycenterAngleData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.bikepower.BikepowerHostApi.onTorqueBarycenterAngleData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<int>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,

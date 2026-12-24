@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -34,7 +34,6 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-
 class _PigeonStreamSubscriptionHandler {
   _PigeonStreamSubscriptionHandler({
     required this.onData,
@@ -55,8 +54,8 @@ class _PigeonChannelStreamRouter {
   static const int _doneFrameKind = 2;
 
   static int _nextSubscriptionId = 0;
-  static final Map<(BinaryMessenger, String), _PigeonChannelStreamRouter> _routers =
-      <(BinaryMessenger, String), _PigeonChannelStreamRouter>{};
+  static final Map<(BinaryMessenger, String), _PigeonChannelStreamRouter>
+  _routers = <(BinaryMessenger, String), _PigeonChannelStreamRouter>{};
 
   final BasicMessageChannel<Object?> channel;
   final Map<int, _PigeonStreamSubscriptionHandler> _subscriptions =
@@ -99,7 +98,9 @@ class _PigeonChannelStreamRouter {
     (BinaryMessenger, String) key,
     int subscriptionId,
   ) {
-    final _PigeonStreamSubscriptionHandler? handler = _subscriptions.remove(subscriptionId);
+    final _PigeonStreamSubscriptionHandler? handler = _subscriptions.remove(
+      subscriptionId,
+    );
     if (_subscriptions.isEmpty) {
       _routers.remove(key);
       channel.setMessageHandler(null);
@@ -114,18 +115,15 @@ class _PigeonChannelStreamRouter {
       final int kind = frame[1]! as int;
       switch (kind) {
         case _dataFrameKind:
-          final _PigeonStreamSubscriptionHandler? handler = _subscriptions[subscriptionId];
+          final _PigeonStreamSubscriptionHandler? handler =
+              _subscriptions[subscriptionId];
           handler?.onData(frame[2]);
         case _errorFrameKind:
           final _PigeonStreamSubscriptionHandler? handler = _removeSubscription(
             key,
             subscriptionId,
           );
-          handler?.onError(
-            frame[2]! as String,
-            frame[3] as String?,
-            frame[4],
-          );
+          handler?.onError(frame[2]! as String, frame[3] as String?, frame[4]);
         case _doneFrameKind:
           final _PigeonStreamSubscriptionHandler? handler = _removeSubscription(
             key,
@@ -146,11 +144,12 @@ Stream<T> _pigeonChannelStream<T>({
   required T Function(Object? event) decodeEvent,
 }) {
   final String eventsChannelName = '$controlChannelName.events';
-  final BasicMessageChannel<Object?> controlChannel = BasicMessageChannel<Object?>(
-    controlChannelName,
-    codec,
-    binaryMessenger: binaryMessenger,
-  );
+  final BasicMessageChannel<Object?> controlChannel =
+      BasicMessageChannel<Object?>(
+        controlChannelName,
+        codec,
+        binaryMessenger: binaryMessenger,
+      );
   late final StreamController<T> controller;
   int? subscriptionId;
   bool terminatedFromHost = false;
@@ -177,7 +176,11 @@ Stream<T> _pigeonChannelStream<T>({
               terminatedFromHost = true;
               if (!controller.isClosed) {
                 controller.addError(
-                  PlatformException(code: code, message: message, details: details),
+                  PlatformException(
+                    code: code,
+                    message: message,
+                    details: details,
+                  ),
                 );
                 unawaited(controller.close());
               }
@@ -192,16 +195,19 @@ Stream<T> _pigeonChannelStream<T>({
         );
         id = registeredId;
         subscriptionId = registeredId;
-        final List<Object?>? replyList =
-            await controlChannel.send(<Object?>['listen', registeredId, ...arguments])
-                as List<Object?>?;
+        final List<Object?>? replyList = await controlChannel.send(<Object?>[
+          'listen',
+          registeredId,
+          ...arguments,
+        ]) as List<Object?>?;
         _extractReplyValueOrThrow(
           replyList,
           controlChannelName,
           isNullValid: true,
         );
       } catch (e, st) {
-        final bool wasActive = id == null ||
+        final bool wasActive =
+            id == null ||
             _PigeonChannelStreamRouter.unregister(
               eventsChannelName: eventsChannelName,
               binaryMessenger: controlChannel.binaryMessenger,
@@ -251,8 +257,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -301,19 +308,9 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+enum AntplusDeviceType { heartrate, bikepower, cadence }
 
-enum AntplusDeviceType {
-  heartrate,
-  bikepower,
-  cadence;
-}
-
-enum AntplusDeviceState {
-  dead,
-  closed,
-  tracking,
-  unrecognized;
-}
+enum AntplusDeviceState { dead, closed, tracking, unrecognized }
 
 enum AntplusBatteryStatus {
   newStatus,
@@ -322,15 +319,11 @@ enum AntplusBatteryStatus {
   low,
   critical,
   invalid,
-  unrecognized;
+  unrecognized,
 }
 
 class AntplusDevice {
-  AntplusDevice({
-    required this.number,
-    required this.name,
-    required this.type,
-  });
+  AntplusDevice({required this.number, required this.name, required this.type});
 
   int number;
 
@@ -339,15 +332,12 @@ class AntplusDevice {
   AntplusDeviceType type;
 
   List<Object?> _toList() {
-    return <Object?>[
-      number,
-      name,
-      type,
-    ];
+    return <Object?>[number, name, type];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntplusDevice decode(Object result) {
     result as List<Object?>;
@@ -367,7 +357,9 @@ class AntplusDevice {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(number, other.number) && _deepEquals(name, other.name) && _deepEquals(type, other.type);
+    return _deepEquals(number, other.number) &&
+        _deepEquals(name, other.name) &&
+        _deepEquals(type, other.type);
   }
 
   @override
@@ -380,7 +372,6 @@ class AntplusDevice {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -388,16 +379,16 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is AntplusDeviceType) {
+    } else if (value is AntplusDeviceType) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is AntplusDeviceState) {
+    } else if (value is AntplusDeviceState) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is AntplusBatteryStatus) {
+    } else if (value is AntplusBatteryStatus) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is AntplusDevice) {
+    } else if (value is AntplusDevice) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
@@ -430,48 +421,54 @@ class DeviceHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   DeviceHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Stream<AntplusDevice> onScanResult() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.device.DeviceHostApi.onScanResult$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.device.DeviceHostApi.onScanResult$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusDevice>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusDevice,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusDevice,
     );
   }
 
   Stream<AntplusDeviceState> onDeviceStateChange() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.device.DeviceHostApi.onDeviceStateChange$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.device.DeviceHostApi.onDeviceStateChange$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusDeviceState>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusDeviceState,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusDeviceState,
     );
   }
 
   Stream<AntplusBatteryStatus> onBatteryStatusData() {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.device.DeviceHostApi.onBatteryStatusData$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.device.DeviceHostApi.onBatteryStatusData$pigeonVar_messageChannelSuffix';
     return _pigeonChannelStream<AntplusBatteryStatus>(
       controlChannelName: pigeonVar_channelName,
       codec: pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
       arguments: const <Object?>[],
-      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as AntplusBatteryStatus,
+      decodeEvent: (Object? pigeonVar_event) =>
+          pigeonVar_event! as AntplusBatteryStatus,
     );
   }
 }
