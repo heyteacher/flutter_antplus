@@ -410,12 +410,15 @@ usbAdapterModel.usbAdapterStateChangeStream.listen((antplusUsbAdapterState) {
 The pigeon definition files are located in the `pigeons/` folder. If you edit these definitions, regenerate the pigeon platform channel implementations calling:
 
 ```bash
-tool/run_pigeon.sh
+tool/pigeon.sh
 ```
 
 script which is calling the following commands:
 
 ```bash
+set -e
+set -x   
+
 # Bike Power
 dart run pigeon --input pigeons/bikepower.dart 
 
@@ -433,6 +436,9 @@ dart run pigeon --input pigeons/device.dart
 
 # USB Adapter
 dart run pigeon --input pigeons/usb_adapter.dart
+
+# dart formatter
+dart format .
 ```
 
 ## Credits

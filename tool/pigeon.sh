@@ -1,5 +1,5 @@
-set -x   
 set -e
+set -x   
 
 # Bike Power
 dart run pigeon --input pigeons/bikepower.dart 
@@ -18,3 +18,6 @@ dart run pigeon --input pigeons/device.dart
 
 # USB Adapter
 dart run pigeon --input pigeons/usb_adapter.dart
+
+# dart formatter
+dart format .
