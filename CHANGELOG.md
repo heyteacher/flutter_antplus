@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.9.1+34] - 2026-12-24
+
+### 🚀 Features [0.9.1]
+
+- Manage `IAV Cycling Dynamics ` for power bike profile + migrate `pigeon` to `31.1.0` ([0868ec3](https://codeberg.org/heyteacher/flutter_antplus/commit/0868ec3878f4ed13a582fd23f449a27df5a68365)) by **heyteacher**
+
+### 🛠️ Build [0.9.1]
+
+- New version 0.9.0+33 which closes ([#46](https://codeberg.org/heyteacher/flutter_antplus/issues/46)) ([9f3d5e1](https://codeberg.org/heyteacher/flutter_antplus/commit/9f3d5e15b4b4c462be13c42d0576db4be8f7a6ed)) by **heyteacher**
+- New version 0.9.1+34 which closes ([#66](https://codeberg.org/heyteacher/flutter_antplus/issues/66)) ([e1afd5f](https://codeberg.org/heyteacher/flutter_antplus/commit/e1afd5ffaf8d2e71e807ffbe973bd7b509814df5)) by **heyteacher**
+
+### 🚜 Refactor [0.9.1]
+
+- Matched dart formatter running `dart format .` ([d102c5c](https://codeberg.org/heyteacher/flutter_antplus/commit/d102c5c5498fcd8d50083566e49535fdb9f6362b)) by **heyteacher**
+- Apply dart formatter (`dart format .`) to pigeons artifacts ([481756f](https://codeberg.org/heyteacher/flutter_antplus/commit/481756f55d6750c94bd3f1f6c3f524ac4d0c62bd)) by **heyteacher**
+
+### 📚 Documentation [0.9.1]
+
+- Remove breaking change notice and add demo app section to `README.md` ([90b3dbc](https://codeberg.org/heyteacher/flutter_antplus/commit/90b3dbcc2b163cc2ce22d805fdc9dee4a3270f57)) by **heyteacher**
+- Release notes for version 0.8.5+18 ([db6f5b6](https://codeberg.org/heyteacher/flutter_antplus/commit/db6f5b69107a5780a0b1daa5c1fcd8ea3fdabdd3)) by **heyteacher**
+- Release notes for version 0.9.0+20 ([0be42a2](https://codeberg.org/heyteacher/flutter_antplus/commit/0be42a2d160805d6cebba814b216f6461f0f6f2b)) by **heyteacher**
+
 ## [flutter_antplus-0.8.5+32] - 2026-12-08
 
 ### 🛠️ Build [0.8.5]
