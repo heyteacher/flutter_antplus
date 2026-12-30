@@ -21,6 +21,7 @@ import be.glever.antplus.power.datapage.main.PowerDataSubPageFEAdvancedCapabilit
 import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.bikepower.pigeons.AntplusAdvancedCapabilitiesData
@@ -111,51 +112,51 @@ class BikePowerHostApiImpl(
     }
 
     override fun onPowerData(): Flow<Long> {
-        return _powerFlow
+        return _powerFlow.asSharedFlow()
     }
 
     override fun onCadenceData(): Flow<Long> {
-        return _cadenceFlow
+        return _cadenceFlow.asSharedFlow()
     }
 
     override fun onBalanceData(): Flow<Long> {
-        return _balanceFlow
+        return _balanceFlow.asSharedFlow()
     }
 
     override fun onPedalSmoothnessData(): Flow<AntplusPedalSmoothnessData> {
-        return _pedalSmoothnessFlow
+        return _pedalSmoothnessFlow.asSharedFlow()
     }
 
     override fun onTorqueEffectivenessData(): Flow<AntplusTorqueEffectivenessData> {
-        return _torqueEffectivenessFlow
+        return _torqueEffectivenessFlow.asSharedFlow()
     }
 
     override fun onCrankLengthInMm(): Flow<Double> {
-        return _crankLengthInMmFlow
+        return _crankLengthInMmFlow.asSharedFlow()
     }
 
     override fun onAdvancedCapabilitiesData(): Flow<AntplusAdvancedCapabilitiesData> {
-        return _advancedCapabilitiesFlow
+        return _advancedCapabilitiesFlow.asSharedFlow()
     }
 
     override fun onRightForceAngleData(): Flow<AntplusForceAngleData> {
-        return _rightForceAngleFlow
+        return _rightForceAngleFlow.asSharedFlow()
     }
 
     override fun onLeftForceAngleData(): Flow<AntplusForceAngleData> {
-        return _leftForceAngleFlow
+        return _leftForceAngleFlow.asSharedFlow()
     }
 
     override fun onPCOData(): Flow<AntplusPCOData> {
-        return _pcoFlow
+        return _pcoFlow.asSharedFlow()
     }
 
     override fun onRiderPositionData(): Flow<AntplusRiderPosition> {
-        return _riderPositionFlow
+        return _riderPositionFlow.asSharedFlow()
     }
 
     override fun onTorqueBarycenterAngleData(): Flow<Long> {
-        return _torqueBarycenterAngleFlow
+        return _torqueBarycenterAngleFlow.asSharedFlow()
     }
 
     override fun deviceType(): AntplusDeviceType {
@@ -177,16 +178,6 @@ class BikePowerHostApiImpl(
             be.glever.antplus.power.constants.PowerChannelPeriod.valueOf(_powerChannelPeriod.name)
         )
 
-    }
-
-    /**
-     * Connects to the bike power meter identified by the device number with specified period
-     * (4 Hertz or 8 Hertz).
-     * @param deviceNumber the device number
-     */
-    override fun connect(deviceNumber: Long) {
-        super.connect(deviceNumber)
-        requestAdvancedCapabilities()
     }
 
     /**
@@ -326,27 +317,6 @@ class BikePowerHostApiImpl(
 
                     is PowerDataSubPageFEAdvancedCapabilities2 -> {
                         _advancedCapabilities = subPage
-//                        val deviceNumber = _deviceNumber!!;
-//                        // if 8 Hertz transmission is enabled and current connection transmits
-//                        // at 4 Hertz, switch transmission to 8 Hertz
-//                        if (_powerChannelPeriod == PowerChannelPeriod.PERIOD4HERTZ &&
-//                            subPage.is8HertzEnabled
-//                        ) {
-//                            connect(
-//                                deviceNumber,
-//                                PowerChannelPeriod.PERIOD8HERTZ
-//                            )
-//                        }
-//                        // if 8 Hertz transmission is disabled and current connection transmits
-//                        // at 8 Hertz, switch transmission to 4 Hertz
-//                        else if (_powerChannelPeriod == PowerChannelPeriod.PERIOD8HERTZ &&
-//                            !subPage.is8HertzEnabled
-//                        ) {
-//                            connect(
-//                                deviceNumber,
-//                                PowerChannelPeriod.PERIOD4HERTZ
-//                            )
-//                        }
                         scope.launch {
                             _advancedCapabilitiesFlow.emit(
                                 AntplusAdvancedCapabilitiesData(

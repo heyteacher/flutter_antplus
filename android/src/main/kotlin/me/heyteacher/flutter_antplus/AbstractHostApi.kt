@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusDevice
@@ -397,14 +398,14 @@ abstract class AbstractHostApi(
     }
 
     override fun onScanResult(): Flow<AntplusDevice> {
-        return scanResultFlow
+        return scanResultFlow.asSharedFlow()
     }
 
     override fun onDeviceStateChange(): Flow<AntplusDeviceState> {
-        return _deviceStateFlow
+        return _deviceStateFlow.asSharedFlow()
     }
 
     override fun onBatteryStatusData(): Flow<AntplusBatteryStatus> {
-        return batteryStatusFlow
+        return batteryStatusFlow.asSharedFlow()
     }
 }

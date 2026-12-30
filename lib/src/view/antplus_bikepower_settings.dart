@@ -53,6 +53,12 @@ class _AntPlusBikePowerSettingsWidgetState
 
   double? _crankLengthInMm;
 
+  bool? _enable8Hertz;
+  bool? _enablePCO;
+  bool? _enablePowerPhase;
+  bool? _enableRiderPosition;
+  bool? _enableTorqueBarycenter;
+
   @override
   void initState() {
     super.initState();
@@ -112,78 +118,108 @@ class _AntPlusBikePowerSettingsWidgetState
         label: FlutterAntPlusLocalizations.of(context)!.crankLengthInMm,
       ),
       _buildCapabilityListTile(
-        title: FlutterAntPlusLocalizations.of(context)!.fourHertz,
-        value: _advancedCapabilitiesData != null
-            ? (
-                enabled: _advancedCapabilitiesData!.is4HertzEnabled,
-                supported: _advancedCapabilitiesData!.is4HertzSupported,
-              )
-            : null,
-        setter: ({required enable}) => Future<void>.value(),
-        readOnly: true,
-      ),
-      _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.eightHertz,
         value: _advancedCapabilitiesData != null
             ? (
-                enabled: _advancedCapabilitiesData!.is8HertzEnabled,
+                enabled:
+                    _enable8Hertz ?? _advancedCapabilitiesData!.is8HertzEnabled,
                 supported: _advancedCapabilitiesData!.is8HertzSupported,
               )
             : null,
-        setter: ({required enable}) => AntplusBikepowerViewModel.instance
-            .setAdvancedCapabilities(enable8Hertz: enable),
+        setter: ({required enable}) => setState(() => _enable8Hertz = enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.pco,
         value: _advancedCapabilitiesData != null
             ? (
-                enabled: _advancedCapabilitiesData!.pcoEnabled,
+                enabled: _enablePCO ?? _advancedCapabilitiesData!.pcoEnabled,
                 supported: _advancedCapabilitiesData!.pcoSupported,
               )
             : null,
-        setter: ({required enable}) => AntplusBikepowerViewModel.instance
-            .setAdvancedCapabilities(enablePCO: enable),
+        setter: ({required enable}) => setState(() => _enablePCO = enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.powerPhase,
         value: _advancedCapabilitiesData != null
             ? (
-                enabled: _advancedCapabilitiesData!.powerPhaseEnabled,
+                enabled:
+                    _enablePowerPhase ??
+                    _advancedCapabilitiesData!.powerPhaseEnabled,
                 supported: _advancedCapabilitiesData!.powerPhaseSupported,
               )
             : null,
-        setter: ({required enable}) => AntplusBikepowerViewModel.instance
-            .setAdvancedCapabilities(enablePowerPhase: enable),
+        setter: ({required enable}) =>
+            setState(() => _enablePowerPhase = enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.riderPosition,
         value: _advancedCapabilitiesData != null
             ? (
-                enabled: _advancedCapabilitiesData!.riderPositionEnabled,
+                enabled:
+                    _enableRiderPosition ??
+                    _advancedCapabilitiesData!.riderPositionEnabled,
                 supported: _advancedCapabilitiesData!.riderPositionSupported,
               )
             : null,
-        setter: ({required enable}) => AntplusBikepowerViewModel.instance
-            .setAdvancedCapabilities(enableRiderPosition: enable),
+        setter: ({required enable}) =>
+            setState(() => _enableRiderPosition = enable),
       ),
       _buildCapabilityListTile(
         title: FlutterAntPlusLocalizations.of(context)!.torqueBarycenter,
         value: _advancedCapabilitiesData != null
             ? (
-                enabled: _advancedCapabilitiesData!.torqueBarycenterEnabled,
+                enabled:
+                    _enableTorqueBarycenter ??
+                    _advancedCapabilitiesData!.torqueBarycenterEnabled,
                 supported: _advancedCapabilitiesData!.torqueBarycenterSupported,
               )
             : null,
-        setter: ({required enable}) => AntplusBikepowerViewModel.instance
-            .setAdvancedCapabilities(enableTorqueBarycenter: enable),
+        setter: ({required enable}) =>
+            setState(() => _enableTorqueBarycenter = enable),
+      ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: IconButton(
+          onPressed:
+              _enable8Hertz != null ||
+                  _enablePCO != null ||
+                  _enablePowerPhase != null ||
+                  _enableRiderPosition != null ||
+                  _enableTorqueBarycenter != null
+              ? _applyAdvancedCapabilities
+              : null,
+          icon: const Icon(Icons.check),
+          color: ThemeViewModel.instance.greenColor,
+        ),
       ),
     ],
   );
 
+  Future<void> _applyAdvancedCapabilities() async {
+    await AntplusBikepowerViewModel.instance.setAdvancedCapabilities(
+      enable8Hertz: _enable8Hertz,
+      enablePCO: _enablePCO,
+      enablePowerPhase: _enablePowerPhase,
+      enableRiderPosition: _enableRiderPosition,
+      enableTorqueBarycenter: _enableTorqueBarycenter,
+    );
+    // reset advanced capabilities data and setters after apply, wait for
+    // updated data. the advanced capabilities setter sends a request advanced
+    // capabilities after update.
+    setState(() {
+      _advancedCapabilitiesData = null;
+      _enable8Hertz = null;
+      _enablePCO = null;
+      _enablePowerPhase = null;
+      _enableRiderPosition = null;
+      _enableTorqueBarycenter = null;
+    });
+  }
+
   Widget _buildCapabilityListTile({
     required String title,
     required ({bool enabled, bool supported})? value,
-    required Future<void> Function({required bool enable}) setter,
+    void Function({required bool enable})? setter,
     bool readOnly = false,
   }) => _addDivider(
     child: ListTile(
@@ -208,10 +244,7 @@ class _AntPlusBikePowerSettingsWidgetState
               value: value.enabled,
               onChanged: readOnly || !value.supported
                   ? null
-                  : (value) {
-                      setState(() => _advancedCapabilitiesData = null);
-                      unawaited(setter.call(enable: value));
-                    },
+                  : (value) => setter?.call(enable: value),
             ),
     ),
   );
@@ -265,7 +298,11 @@ class _AntPlusBikePowerSettingsWidgetState
     ),
   );
 
-  Column _addDivider({required Widget child}) => Column(
+  Column _addDivider({
+    required Widget child,
+    CrossAxisAlignment crossAxisAlignment = CrossAxisAlignment.center,
+  }) => Column(
+    crossAxisAlignment: crossAxisAlignment,
     children: [
       Center(child: child),
       const Divider(height: 1, color: Colors.white24),
