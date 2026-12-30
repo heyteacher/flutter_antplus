@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_antplus/flutter_antplus.dart';
 import 'package:flutter_antplus_demo/src/device_view_state.dart';
-import 'package:flutter_heyteacher_locale/flutter_heyteacher_locale.dart';
-import 'package:flutter_heyteacher_views/flutter_heyteacher_views.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A widget that displays real-time telemetry from an ANT+ Bike Power Meter.
@@ -49,8 +47,11 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
   StreamSubscription<int>? _onTorqueBarycenterAngleDataStreamSubscription;
   StreamSubscription<AntplusAdvancedCapabilitiesData>?
   _onAdvancedCapabilitiesDataStreamSubscription;
-  StreamSubscription<AntplusDeviceState>?
-  _onDeviceStateChangeStreamSubscription;
+
+  bool? _initialPCOEnabled;
+  bool? _initialPowerPhaseEnabled;
+  bool? _initialRiderPositionEnabled;
+  bool? _initialTorqueBarycenterEnabled;
 
   @override
   AntplusDeviceViewModel get deviceViewModel =>
@@ -69,7 +70,6 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
     unawaited(_onRiderPositionDataStreamSubscription?.cancel());
     unawaited(_onTorqueBarycenterAngleDataStreamSubscription?.cancel());
     unawaited(_onAdvancedCapabilitiesDataStreamSubscription?.cancel());
-    unawaited(_onDeviceStateChangeStreamSubscription?.cancel());
     super.dispose();
   }
 
@@ -120,29 +120,23 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
         .instance
         .onAdvancedCapabilitiesDataStream
         .listen((event) => setState(() => _advancedCapabilitiesData = event));
-    _onDeviceStateChangeStreamSubscription = AntplusBikepowerViewModel
-        .instance
-        .onDeviceStateChangeStream
-        .distinct()
-        .listen(
-          (event) => event == AntplusDeviceState.tracking
-              ? AntplusBikepowerViewModel.instance.setAdvancedCapabilities(
-                  enable8Hertz: true,
-                  enablePowerPhase: true,
-                  enablePCO: true,
-                  enableRiderPosition: true,
-                  enableTorqueBarycenter: true,
-                )
-              : null,
-        );
   }
 
   @override
-  Future<void> deviceConnect(int deviceNumber) async {
-    await AntplusBikepowerViewModel.instance.connect(
-      deviceNumber,
-      powerChannelPeriod: AntplusPowerChannelPeriod.period8Hertz,
-    );
+  Future<void> onDeviceStateChange(AntplusDeviceState deviceState) async {
+    if (deviceState == AntplusDeviceState.tracking) {
+      _initialPCOEnabled = await AntplusBikepowerViewModel.instance
+          .initialAdvancedCapabilityEnabled(AdvancedCapability.pco);
+      _initialPowerPhaseEnabled = await AntplusBikepowerViewModel.instance
+          .initialAdvancedCapabilityEnabled(AdvancedCapability.powerPhase);
+      _initialRiderPositionEnabled = await AntplusBikepowerViewModel.instance
+          .initialAdvancedCapabilityEnabled(AdvancedCapability.riderPosition);
+      _initialTorqueBarycenterEnabled = await AntplusBikepowerViewModel.instance
+          .initialAdvancedCapabilityEnabled(
+            AdvancedCapability.torqueBarycenter,
+          );
+    }
+    super.onDeviceStateChange(deviceState);
   }
 
   @override
@@ -161,16 +155,7 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
   }
 
   @override
-  List<Widget>? get extraButtons => [
-    AntPlusBikePowerSettingsButton(
-      crankLengthCallback: ({required crankLengthInMm}) async => showSnackBar(
-        context: context,
-        message:
-            'crank length (mm) '
-            '${FormatterHelper.doubleFormat(crankLengthInMm)}',
-      ),
-    ),
-  ];
+  List<Widget>? get extraButtons => [const AntPlusBikePowerSettingsButton()];
 
   @override
   List<TableRow> get tableRows => [
@@ -202,7 +187,9 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
           'End ${_rightForceAngleData?.endAngle ?? '-'}°\n'
           'Peak Start ${_rightForceAngleData?.startPeakAngle ?? '-'}° '
           'End ${_rightForceAngleData?.endPeakAngle ?? '-'}°',
-      enabled: _advancedCapabilitiesData?.powerPhaseEnabled,
+      enabled:
+          _advancedCapabilitiesData?.powerPhaseEnabled ??
+          _initialPowerPhaseEnabled,
     ),
     tableRow(
       'Left Force Angle',
@@ -210,24 +197,30 @@ class _BikepowerViewState extends DeviceViewState<BikepowerView> {
           'End ${_leftForceAngleData?.endAngle ?? '-'}°\n'
           'Peak Start ${_leftForceAngleData?.startPeakAngle ?? '-'}° '
           'End ${_leftForceAngleData?.endPeakAngle ?? '-'}°',
-      enabled: _advancedCapabilitiesData?.powerPhaseEnabled,
+      enabled:
+          _advancedCapabilitiesData?.powerPhaseEnabled ??
+          _initialPowerPhaseEnabled,
     ),
     tableRow(
       'PCO',
       'L ${_pcoData?.leftPCO ?? '-'} mm '
           'R ${_pcoData?.rightPCO ?? '-'} mm',
-      enabled: _advancedCapabilitiesData?.pcoEnabled,
+      enabled: _advancedCapabilitiesData?.pcoEnabled ?? _initialPCOEnabled,
     ),
     tableRow(
       'Rider Position',
       _riderPosition?.name,
-      enabled: _advancedCapabilitiesData?.riderPositionEnabled,
+      enabled:
+          _advancedCapabilitiesData?.riderPositionEnabled ??
+          _initialRiderPositionEnabled,
     ),
     tableRow(
       'Torque Barycenter Angle',
       _torqueBarycenterAngleData,
       unit: '°',
-      enabled: _advancedCapabilitiesData?.torqueBarycenterEnabled,
+      enabled:
+          _advancedCapabilitiesData?.torqueBarycenterEnabled ??
+          _initialTorqueBarycenterEnabled,
     ),
   ];
 }

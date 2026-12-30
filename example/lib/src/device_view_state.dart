@@ -47,11 +47,17 @@ abstract class DeviceViewState<T extends StatefulWidget> extends State<T>
     );
     _onDeviceStateChangeStreamSubscription = deviceViewModel
         .onDeviceStateChangeStream
-        .listen((event) => setState(() => _deviceState = event));
+        .listen(onDeviceStateChange);
     _onBatteryStatusDataStreamSubscription = deviceViewModel
         .onBatteryStatusDataStream
         .listen((event) => setState(() => batteryStatus = event));
   }
+
+  /// Handles new [deviceState] changed
+  @protected
+  @mustCallSuper
+  void onDeviceStateChange(AntplusDeviceState deviceState) =>
+      setState(() => _deviceState = deviceState);
 
   @override
   void dispose() {

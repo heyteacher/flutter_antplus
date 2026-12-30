@@ -16,6 +16,7 @@ import be.glever.antplus.speedcadence.datapage.main.SpeedCadenceDataPage00Defaul
 import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.cadence.pigeons.CadenceHostApi
@@ -68,7 +69,7 @@ class CadenceHostApiImpl(
     }
 
     override fun onCadenceData(): Flow<Long> {
-        return _cadenceFlow
+        return _cadenceFlow.asSharedFlow()
     }
     override fun deviceType(): AntplusDeviceType { return AntplusDeviceType.CADENCE }
 

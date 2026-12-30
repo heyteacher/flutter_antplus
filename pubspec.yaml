@@ -18,6 +18,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_heyteacher_locale: ^3.2.4+169
+  flutter_heyteacher_shared_preferences: ^1.1.2+7
   flutter_heyteacher_views: ^8.0.5+201
   flutter_localizations:
     sdk: flutter
@@ -31,7 +32,7 @@ dev_dependencies:
   flutter_heyteacher_meta: ^7.10.6+198
   flutter_test:
     sdk: flutter
-  pigeon: ^31.1.0
+  pigeon: ^32.0.0
   very_good_analysis: ^11.1.0
 
 flutter:

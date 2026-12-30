@@ -13,6 +13,7 @@ import be.glever.antplus.hrm.datapage.main.HrmDataPage00Default
 import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import me.heyteacher.flutter_antplus.AbstractHostApi
 import me.heyteacher.flutter_antplus.device.pigeons.AntplusBatteryStatus
@@ -61,7 +62,7 @@ class HeartrateHostApiImpl(
     }
 
     override fun onHeartRateData(): Flow<Long> {
-        return _heartrateFlow
+        return _heartrateFlow.asSharedFlow()
     }
     override fun deviceType(): AntplusDeviceType { return AntplusDeviceType.HEARTRATE }
 

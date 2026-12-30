@@ -122,7 +122,7 @@ enum AntplusRiderPosition {
   seated,
   transitionToSeated,
   standing,
-  transitionToStranding,
+  transitionToStanding,
 }
 
 class AntplusForceAngleData {
