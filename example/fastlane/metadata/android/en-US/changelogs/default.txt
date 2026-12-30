@@ -1,3 +1,3 @@
 <en-US>
-	0.9.0+20: manage `IAV Cycling Dynamics` for power bike profile
+	0.10.0+35: store advanced capabilities settings in shared prefs and apply before connecting for power bike profile
 </en-US>
