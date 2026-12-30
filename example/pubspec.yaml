@@ -2,7 +2,7 @@ name: flutter_antplus_demo
 description: "Demonstrates how to use the flutter_antplus plugin."
 publish_to: "none"
 
-version: 0.10.0+35
+version: 0.10.0+36
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
