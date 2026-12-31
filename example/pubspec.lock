@@ -540,7 +540,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.10.0+35"
+    version: "0.10.1+36"
   flutter_heyteacher_auth:
     dependency: transitive
     description:
