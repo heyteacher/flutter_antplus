@@ -1,6 +1,6 @@
 name: flutter_antplus
 description: "Flutter plugin for Ant+: search, listen, acquire data from Ant+ sensors like power meters, heart rate and cadence sensors"
-version: 0.10.0+35
+version: 0.10.1+36
 repository: https://github.com/heyteacher/flutter_antplus
 license: BSD 3-Clause
 issue_tracker: https://github.com/heyteacher/flutter_antplus/issues
