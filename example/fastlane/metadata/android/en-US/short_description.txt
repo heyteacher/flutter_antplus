@@ -1,1 +1,1 @@
-Flutter ANT+ demo app of package flutter_antplus
+Demo app of package flutter_antplus

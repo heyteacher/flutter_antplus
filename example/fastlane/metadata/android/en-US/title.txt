@@ -1,1 +1,1 @@
-Flutter ANT+ demo
+flutter_antplus demo
