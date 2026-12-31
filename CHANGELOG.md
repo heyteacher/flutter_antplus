@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [flutter_antplus-0.10.1+36] - 2026-12-31
+
+### 🛠️ Build [0.10.1]
+
+- New version 0.10.1+36 which closes ([#6](https://github.com/heyteacher/flutter_antplus/issues/6)) ([e4abf09](https://github.com/heyteacher/flutter_antplus/commit/e4abf090911221edbc84a91d6f9b8c162d4101b4)) by **heyteacher**
+
+### 📚 Documentation [0.10.1]
+
+- Release notes for version 0.10.0+35 ([e849e67](https://github.com/heyteacher/flutter_antplus/commit/e849e6753109ce5f3eb2715fb67fa3a9d6ac5200)) by **heyteacher**
+- Update `pubspec.yaml` setting github repository ([7bb1b64](https://github.com/heyteacher/flutter_antplus/commit/7bb1b6471b24861764f00ed7721d5016bdeb5e49)) by **heyteacher**
+- Removing flutter and ant+ logo from example app ([5999483](https://github.com/heyteacher/flutter_antplus/commit/5999483be33a41dc78402083a80099aa70149a60)) by **heyteacher**
+
 ## [flutter_antplus-0.10.0+35] - 2026-12-30
 
 ### 🚀 Features [0.10.0]
